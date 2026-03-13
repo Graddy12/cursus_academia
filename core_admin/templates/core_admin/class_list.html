@@ -1,0 +1,84 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Gestion Classes | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-4">
+                    <i data-lucide="school" class="w-10 h-10 text-secondary"></i>
+                    Gestion des Classes
+                </h1>
+                <p class="text-slate-500 font-medium mt-1">Supervision académique, ressources et contrôle des accès.</p>
+            </div>
+            <a href="{% url 'core_admin:dashboard' %}" class="btn btn-outline shadow-sm flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                RETOUR AU DASHBOARD
+            </a>
+        </div>
+
+        <!-- Class Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for c in classes %}
+            <div
+                class="bg-white rounded-[2rem] border border-blue-50 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                <!-- Top Info Bar (Blue/White Theme) -->
+                <div class="px-6 py-4 bg-primary text-white flex justify-between items-center">
+                    <span class="text-[10px] font-black uppercase tracking-widest opacity-80">ID:
+                        {{ c.invitation_code }}</span>
+                    <span
+                        class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-1 rounded">Promotion:
+                        {{ c.semester.promotion.name|default:"PROD" }}</span>
+                </div>
+
+                <div class="p-8 flex-1">
+                    <h3
+                        class="text-xl font-black text-slate-900 mb-2 truncate group-hover:text-primary transition-colors">
+                        {{ c.name }}</h3>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div
+                            class="w-6 h-6 rounded-lg bg-blue-50 flex items-center justify-center text-[10px] font-black text-primary">
+                            {{ c.teacher.first_name|slice:":1" }}{{ c.teacher.last_name|slice:":1" }}
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">Prof. {{ c.teacher.get_full_name }}</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 mb-2">
+                        <div class="text-center p-3 rounded-2xl bg-blue-50/50">
+                            <div class="text-lg font-black text-primary">{{ c.student_count }}</div>
+                            <div class="text-[9px] font-black text-slate-400 uppercase">Élèves</div>
+                        </div>
+                        <div class="text-center p-3 rounded-2xl bg-slate-50">
+                            <div class="text-lg font-black text-slate-900">{{ c.exam_count }}</div>
+                            <div class="text-[9px] font-black text-slate-400 uppercase">Exams</div>
+                        </div>
+                        <div class="text-center p-3 rounded-2xl bg-slate-50">
+                            <div class="text-lg font-black text-slate-900">{{ c.module_count }}</div>
+                            <div class="text-[9px] font-black text-slate-400 uppercase">Modules</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="px-8 py-6 bg-white border-t border-slate-50">
+                    <a href="{% url 'core_admin:admin_class_detail' c.id %}"
+                        class="block w-full py-4 bg-primary text-white rounded-2xl text-xs font-black hover:bg-primary-dark transition-all text-center shadow-lg shadow-primary/20">
+                        VOIR DÉTAILS DE LA CLASSE
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full py-20 text-center">
+                <div class="flex flex-col items-center justify-center text-slate-300">
+                    <i data-lucide="school-2" class="w-16 h-16 mb-4"></i>
+                    <p class="text-lg font-black">Aucune classe enregistrée dans le système.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

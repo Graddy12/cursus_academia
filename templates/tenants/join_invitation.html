@@ -1,0 +1,94 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Rejoindre {{ invitation.organization.name }} — CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+            <div class="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-white font-black text-2xl mx-auto mb-4">F</div>
+            <h1 class="text-2xl font-black text-slate-900">Rejoindre une organisation</h1>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-4 rounded-lg text-sm font-medium
+            {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200
+            {% elif message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+            {% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if invitation %}
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+            <div class="text-center mb-6">
+                {% if invitation.organization.logo %}
+                <img src="{{ invitation.organization.logo.url }}" class="w-16 h-16 rounded-xl object-cover mx-auto mb-3" alt="">
+                {% else %}
+                <div class="w-16 h-16 bg-primary/10 text-primary rounded-xl flex items-center justify-center font-black text-2xl mx-auto mb-3">
+                    {{ invitation.organization.name|first }}
+                </div>
+                {% endif %}
+                <h2 class="text-xl font-bold">{{ invitation.organization.name }}</h2>
+                <p class="text-slate-500 text-sm mt-1">Vous êtes invité(e) à rejoindre cette organisation</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 mb-6 space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Email</span>
+                    <span class="font-medium">{{ invitation.email }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Rôle attribué</span>
+                    <span class="font-medium capitalize">{{ invitation.get_role_display }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Expire le</span>
+                    <span class="font-medium">{{ invitation.expires_at|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+                {% if user.email == invitation.email %}
+                <form method="post" action="{% url 'tenants:accept_invitation' invitation.token %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary/90 transition">
+                        Accepter l'invitation
+                    </button>
+                </form>
+                {% else %}
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-700">
+                    <p class="font-semibold mb-1">Email différent</p>
+                    <p>Cette invitation a été envoyée à <strong>{{ invitation.email }}</strong>. Vous êtes connecté(e) avec <strong>{{ user.email }}</strong>.</p>
+                    <p class="mt-2">Déconnectez-vous et inscrivez-vous avec l'adresse correcte pour accepter cette invitation.</p>
+                </div>
+                {% endif %}
+            {% else %}
+            <div class="space-y-3">
+                <p class="text-sm text-slate-600 text-center">Connectez-vous ou créez un compte pour accepter</p>
+                <a href="{% url 'users:login' %}?next={{ request.path }}" class="block w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary/90 transition text-center">
+                    Se connecter
+                </a>
+                <a href="{% url 'users:register' %}?next={{ request.path }}&email={{ invitation.email }}" class="block w-full bg-white text-primary border-2 border-primary py-3 rounded-xl font-bold hover:bg-primary/5 transition text-center">
+                    Créer un compte
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8 text-center">
+            <div class="w-16 h-16 bg-red-50 text-red-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="x-circle" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-2">Invitation invalide</h2>
+            <p class="text-slate-500 text-sm mb-6">Cette invitation n'existe pas, a expiré ou a déjà été utilisée.</p>
+            <a href="{% url 'tenants:saas_landing' %}" class="inline-block bg-primary text-white px-6 py-3 rounded-xl font-bold hover:bg-primary/90 transition">
+                Retour à l'accueil
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

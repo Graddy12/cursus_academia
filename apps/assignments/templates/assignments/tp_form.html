@@ -1,0 +1,222 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Publier un TP | {{ classroom.name }} | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-16">
+    <div class="mb-12">
+        <a href="{% url 'classes:detail' classroom.pk %}"
+            class="inline-flex items-center text-slate-400 hover:text-primary transition-colors mb-6">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Retour à la classe
+        </a>
+        <h1 class="text-4xl font-black text-slate-900 tracking-tight">📝 Publier un nouveau TP</h1>
+        <p class="text-slate-500 mt-2">Configurez les paramètres du travail pratique pour <span
+                class="text-secondary font-bold">{{ classroom.name }}</span>.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+
+        <!-- Section: Informations Principales -->
+        <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+            <div class="grid grid-cols-1 gap-6">
+                <div>
+                    <label for="title" class="block text-sm font-bold text-slate-700 mb-2">Titre du TP</label>
+                    <input type="text" name="title" id="title" required
+                        class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all"
+                        placeholder="Ex: Analyse de données complexes - TP 4">
+                </div>
+                <div>
+                    <label for="description" class="block text-sm font-bold text-slate-700 mb-2">Instructions / Énoncé
+                        détaillé</label>
+                    <textarea name="description" id="description" rows="6" required
+                        class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all"
+                        placeholder="Détaillez ici les consignes, les livrables attendus..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Configuration avancée -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+                <h2 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="clock" class="w-5 h-5 text-primary"></i> Planification
+                </h2>
+                <div class="space-y-6">
+                    <div>
+                        <label for="deadline" class="block text-sm font-bold text-slate-700 mb-2">Date limite
+                            (Deadline)</label>
+                        <input type="datetime-local" name="deadline" id="deadline" required
+                            class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+                    </div>
+                    <div>
+                        <label for="max_grade" class="block text-sm font-bold text-slate-700 mb-2">Note maximale</label>
+                        <input type="number" name="max_grade" id="max_grade" value="20" step="0.5" required
+                            class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+                <h2 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="settings-2" class="w-5 h-5 text-secondary"></i> Paramètres de dépôt
+                </h2>
+                <div class="space-y-6">
+                    <div>
+                        <label for="assignment_type" class="block text-sm font-bold text-slate-700 mb-2">Mode de dépôt /
+                            Type</label>
+                        <select name="assignment_type" id="assignment_type"
+                            class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+                            <option value="individual">Individuel</option>
+                            <option value="group">En groupe</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="max_attempts" class="block text-sm font-bold text-slate-700 mb-2">Nombre de
+                            tentatives</label>
+                        <select name="max_attempts" id="max_attempts"
+                            class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+                            <option value="1">1 tentative (Standard)</option>
+                            <option value="2">2 tentatives</option>
+                            <option value="3">3 tentatives</option>
+                            <option value="0">Illimité</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Gestion des retards & Rubrique -->
+        <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+            <h2 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500"></i> Évaluation & Flexibilité
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                        <label for="allow_late_submissions" class="text-sm font-bold text-slate-700">Autoriser les
+                            retards</label>
+                        <input type="checkbox" name="allow_late_submissions" id="allow_late_submissions"
+                            class="w-5 h-5 text-primary rounded border-slate-300">
+                    </div>
+                    <div>
+                        <label for="late_penalty_percentage"
+                            class="block text-sm font-bold text-slate-700 mb-2">Pénalité par jour de retard (%)</label>
+                        <input type="number" name="late_penalty_percentage" id="late_penalty_percentage" value="0"
+                            step="0.1"
+                            class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label for="grading_rubric" class="block text-sm font-bold text-slate-700 mb-2">Rubrique
+                        d'évaluation (Critères détaillés)</label>
+                    <textarea name="grading_rubric" id="grading_rubric" rows="4"
+                        class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all"
+                        placeholder="Ex: Fond (10 pts), Forme (5 pts), Code propre (5 pts)..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Fichier joint -->
+        <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+            <h2 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                <i data-lucide="paperclip" class="w-5 h-5 text-emerald-500"></i> Enoncé / Fichier joint
+            </h2>
+            <div class="relative group" id="upload-zone">
+                <input type="file" name="attachment" id="attachment"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                <div id="drop-area"
+                    class="w-full px-5 py-8 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl text-center group-hover:border-primary transition-all">
+                    <div id="upload-icon-container">
+                        <i data-lucide="upload-cloud"
+                            class="w-10 h-10 text-slate-400 mx-auto mb-3 group-hover:text-primary transition-all"></i>
+                        <p class="text-sm text-slate-500" id="upload-text">Glissez l'énoncé (PDF/Docs) ici ou <span
+                                class="text-primary font-bold">parcourez</span></p>
+                    </div>
+
+                    <div id="file-info" class="hidden animate-fade-in">
+                        <div class="flex items-center justify-center gap-3 text-emerald-600 font-bold mb-2">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            <span id="file-name">Fichier prêt</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 uppercase font-black" id="file-size"></p>
+                    </div>
+
+                    <div id="progress-container" class="mt-4 hidden animate-fade-in">
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] text-slate-400 mt-2 uppercase font-black" id="max-size-text">Max 150 Mo</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-4 pt-4">
+            <a href="{% url 'classes:detail' classroom.pk %}"
+                class="px-8 py-4 text-slate-500 font-bold hover:text-slate-900 transition-colors">Annuler</a>
+            <button type="submit"
+                class="px-12 py-4 bg-secondary text-white font-black rounded-2xl shadow-xl shadow-secondary/25 hover:scale-105 active:scale-95 transition-all">
+                Publier le Travail Pratique
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const attachmentInput = document.getElementById('attachment');
+    const dropArea = document.getElementById('drop-area');
+    const uploadIconContainer = document.getElementById('upload-icon-container');
+    const fileInfo = document.getElementById('file-info');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const maxSizeText = document.getElementById('max-size-text');
+
+    attachmentInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Check file size (150MB limit)
+            if (file.size > 150 * 1024 * 1024) {
+                alert("Le fichier est trop volumineux (max 150 Mo)");
+                attachmentInput.value = '';
+                return;
+            }
+
+            // Hide initial text
+            uploadIconContainer.classList.add('hidden');
+            maxSizeText.classList.add('hidden');
+
+            // Show progress
+            progressContainer.classList.remove('hidden');
+
+            // Simulate progression
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+
+                    // Show file info & Success state
+                    progressContainer.classList.add('hidden');
+                    fileInfo.classList.remove('hidden');
+                    fileName.textContent = file.name;
+                    fileSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' Mo';
+                    dropArea.classList.remove('bg-slate-50');
+                    dropArea.classList.add('bg-emerald-50', 'border-emerald-200');
+                    lucide.createIcons();
+                }
+            }, 50);
+        }
+    });
+
+    // Drag & Drop visual feedback
+    attachmentInput.addEventListener('dragenter', () => dropArea.classList.add('border-primary', 'bg-slate-100'));
+    attachmentInput.addEventListener('dragleave', () => dropArea.classList.remove('border-primary', 'bg-slate-100'));
+    attachmentInput.addEventListener('drop', () => dropArea.classList.remove('border-primary', 'bg-slate-100'));
+</script>
+{% endblock %}

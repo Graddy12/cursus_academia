@@ -1,0 +1,130 @@
+﻿{% extends "teacher/base.html" %}
+
+{% block title %}Gestion des TP | CURSUS ACADEMIA{% endblock %}
+{% block page_title %}Mes Travaux Pratiques{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Statistiques -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="stat-box">
+            <p class="text-3xl font-black text-primary mb-2">{{ page_obj|length }}</p>
+            <p class="text-sm text-slate-500 font-bold">TP créés</p>
+        </div>
+        <div class="stat-box">
+            <p class="text-3xl font-black text-orange-600 mb-2">
+                {% widthratio page_obj|length 1 1 as total %}
+                {% for tp_data in page_obj %}{{ tp_data.pending_count }}{% if not forloop.last %}+{% endif %}{% endfor %}
+            </p>
+            <p class="text-sm text-slate-500 font-bold">À corriger</p>
+        </div>
+        <div class="stat-box">
+            <p class="text-3xl font-black text-emerald-600 mb-2">
+                {% widthratio page_obj|length 1 1 as total %}
+                {% for tp_data in page_obj %}{{ tp_data.graded_count }}{% if not forloop.last %}+{% endif %}{% endfor %}
+            </p>
+            <p class="text-sm text-slate-500 font-bold">Notés</p>
+        </div>
+    </div>
+
+    <!-- Liste des TP -->
+    <div class="space-y-4">
+        {% if page_obj %}
+        {% for tp_data in page_obj %}
+        <div class="card-tp">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <!-- Infos TP -->
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-3">
+                        <h3 class="text-lg font-black text-slate-900">{{ tp_data.tp.title }}</h3>
+                        {% if tp_data.pending_count > 0 %}
+                        <span class="px-3 py-1 bg-orange-100 text-orange-700 text-xs font-bold rounded-full">
+                            {{ tp_data.pending_count }} à corriger
+                        </span>
+                        {% else %}
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">
+                            Complété
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-sm text-slate-500 mb-4">
+                        <i data-lucide="building-2" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>
+                        {{ tp_data.tp.classroom.name }}
+                    </p>
+
+                    <!-- Deadline -->
+                    <div class="text-sm text-slate-600">
+                        <i data-lucide="calendar" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>
+                        Deadline: <strong>{{ tp_data.tp.deadline|date:"d M Y H:i" }}</strong>
+                    </div>
+                </div>
+
+                <!-- Progression -->
+                <div class="flex flex-col items-end gap-4">
+                    <div class="text-right">
+                        <p class="text-3xl font-black text-primary">
+                            {{ tp_data.graded_count }}<span class="text-sm text-slate-500">/{{ tp_data.total_submissions }}</span>
+                        </p>
+                        <p class="text-xs text-slate-500 font-bold">Soumissions notées</p>
+                    </div>
+
+                    <!-- Barre de progression -->
+                    {% if tp_data.total_submissions > 0 %}
+                    {% widthratio tp_data.graded_count tp_data.total_submissions 100 as progress %}
+                    <div class="w-40 h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-primary to-secondary transition-all" style="width: {{ progress }}%"></div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="flex gap-2">
+                        <a href="{% url 'assignments:tp_detail' tp_data.tp.id %}"
+                            class="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-lg hover:bg-slate-200 transition text-sm">
+                            Voir
+                        </a>
+                        {% if tp_data.pending_count > 0 %}
+                        <a href="{% url 'assignments:tp_submissions' tp_data.tp.id %}"
+                            class="px-4 py-2 bg-primary text-white font-bold rounded-lg hover:bg-primary-dark transition text-sm">
+                            Corriger ({{ tp_data.pending_count }})
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="flex justify-center gap-4 mt-8">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}"
+                class="px-4 py-2 border border-primary text-primary font-bold rounded-lg hover:bg-primary/10 transition">
+                ← Précédent
+            </a>
+            {% endif %}
+
+            <span class="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-lg">
+                Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}"
+                class="px-4 py-2 border border-primary text-primary font-bold rounded-lg hover:bg-primary/10 transition">
+                Suivant →
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+            <i data-lucide="file-text" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i>
+            <p class="text-slate-500 font-bold mb-2">Aucun TP créé</p>
+            <p class="text-sm text-slate-400">Créez votre premier TP depuis la gestion des classes</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

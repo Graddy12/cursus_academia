@@ -1,0 +1,334 @@
+﻿/* =====================================================
+   CURSUS ACADEMIA — Charte Graphique Moderne
+   Palette : Blanc (Pur/Froid), Bleu (Royal/Électrique), Rouge (Vif/Corail)
+   ===================================================== */
+
+:root {
+    --primary: #0047AB;
+    /* Bleu Royal */
+    --primary-lt: #dbeafe;
+    --primary-dk: #003380;
+    --secondary: #EE2737;
+    /* Rouge UWB */
+    --accent: #E5E7EB;
+
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #EE2737;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 20px 50px rgba(0, 71, 171, 0.1);
+
+    --nav-h: 70px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* ─── Navbar ──────────────────────────────────── */
+.navbar {
+    height: var(--nav-h);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    padding: 0 4rem;
+    gap: 3rem;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 2px solid var(--primary);
+    box-shadow: var(--shadow);
+}
+
+.navbar-brand a {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.4rem;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+}
+
+.navbar-brand span {
+    color: var(--secondary);
+}
+
+.navbar-menu {
+    display: flex;
+    gap: 1.5rem;
+    flex: 1;
+}
+
+.navbar-menu a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+}
+
+.navbar-menu a:hover,
+.navbar-menu a.active {
+    color: var(--primary);
+    background: var(--primary-lt);
+}
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.navbar-user .user-info {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+
+.navbar-user .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.navbar-user .role {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.navbar-user a {
+    color: var(--secondary);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+/* ─── Layout ─────────────────────────────────── */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+}
+
+.footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: .85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+}
+
+/* ─── Cards ──────────────────────────────────── */
+.card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* ─── Dashboard ──────────────────────────────── */
+.dashboard-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    letter-spacing: -1px;
+}
+
+.dashboard-subtitle {
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+/* ─── Badges ─────────────────────────────────── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.8rem;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-teacher {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-student {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-tp {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* ─── Buttons ────────────────────────────────── */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dk);
+    box-shadow: 0 10px 20px rgba(0, 71, 171, 0.2);
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: white;
+}
+
+.btn-secondary:hover {
+    opacity: 0.9;
+    box-shadow: 0 10px 20px rgba(238, 39, 55, 0.2);
+}
+
+.btn-outline {
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: var(--primary-lt);
+}
+
+/* ─── Forms ──────────────────────────────────── */
+.form-card {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    outline: none;
+    background: #fff;
+}
+
+/* ─── Special ────────────────────────────────── */
+.code-box {
+    background: #f1f5f9;
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-family: monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    border: 2px dashed var(--primary);
+    margin: 1.5rem 0;
+}
+
+.stat-card {
+    text-align: center;
+    border-top: 4px solid var(--primary);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* ─── Animations ─────────────────────────────── */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade {
+    animation: fadeIn 0.4s ease forwards;
+}

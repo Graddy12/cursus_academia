@@ -1,0 +1,128 @@
+﻿{% extends "teacher/base.html" %}
+
+{% block title %}Créer une Évaluation | CURSUS ACADEMIA{% endblock %}
+{% block page_title %}Créer une Évaluation{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="card-tp">
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+
+            <!-- Titre -->
+            <div>
+                <label for="title" class="block text-sm font-bold text-slate-900 mb-2">Titre de l'évaluation</label>
+                <input type="text" id="title" name="title" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition"
+                    placeholder="Ex: Examen Final de Python" required>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="block text-sm font-bold text-slate-900 mb-2">Description / Consignes</label>
+                <textarea id="description" name="description" rows="4" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition"
+                    placeholder="Explications générales, conseils..."></textarea>
+            </div>
+
+            <!-- Section : Configuration Timing -->
+            <div class="p-6 bg-slate-50 rounded-lg border-2 border-slate-200">
+                <h3 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    Configuration du Timing
+                </h3>
+
+                <!-- Durée Totale -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="total_duration" class="block text-sm font-bold text-slate-900 mb-2">Durée totale de l'évaluation (minutes)</label>
+                        <input type="number" id="total_duration" name="total_duration" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition"
+                            placeholder="60" min="1" required>
+                    </div>
+
+                    <!-- Temps par Question (optionnel) -->
+                    <div>
+                        <label for="time_per_question" class="block text-sm font-bold text-slate-900 mb-2">Temps de réflexion par question (optionnel)</label>
+                        <select id="time_per_question" name="time_per_question" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition">
+                            <option value="">-- Utiliser durée totale --</option>
+                            <option value="20">20 secondes</option>
+                            <option value="30">30 secondes</option>
+                            <option value="60">1 minute</option>
+                            <option value="90">1 minute 30</option>
+                            <option value="120">2 minutes</option>
+                            <option value="180">3 minutes</option>
+                        </select>
+                        <p class="text-xs text-slate-500 mt-2">Si sélectionné, chaque question aura ce temps fixe</p>
+                    </div>
+                </div>
+
+                <!-- Disponibilité -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="available_from" class="block text-sm font-bold text-slate-900 mb-2">
+                            <i data-lucide="play" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>
+                            Disponible à partir de
+                        </label>
+                        <input type="datetime-local" id="available_from" name="available_from" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition">
+                        <p class="text-xs text-slate-500 mt-2">Date et heure de démarrage (optionnel)</p>
+                    </div>
+
+                    <div>
+                        <label for="available_until" class="block text-sm font-bold text-slate-900 mb-2">
+                            <i data-lucide="stop-circle" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>
+                            Disponible jusqu'à
+                        </label>
+                        <input type="datetime-local" id="available_until" name="available_until" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition">
+                        <p class="text-xs text-slate-500 mt-2">Date et heure de fin (optionnel)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section : Paramètres d'Évaluation -->
+            <div class="p-6 bg-slate-50 rounded-lg border-2 border-slate-200">
+                <h3 class="text-lg font-black text-slate-900 mb-6 flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                    Paramètres d'Évaluation
+                </h3>
+
+                <!-- Score de Réussite -->
+                <div class="mb-6">
+                    <label for="passing_score" class="block text-sm font-bold text-slate-900 mb-2">Score de réussite (%)</label>
+                    <input type="number" id="passing_score" name="passing_score" class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none transition"
+                        placeholder="50" min="0" max="100" value="50" step="0.1">
+                </div>
+
+                <!-- Mode de Questionnement -->
+                <div class="p-4 bg-white rounded-lg border border-slate-200">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" name="is_randomized" checked class="w-5 h-5 text-primary rounded">
+                        <div>
+                            <span class="font-bold text-slate-900 block">Randomiser l'ordre des questions</span>
+                            <p class="text-xs text-slate-500">Les questions s'afficheront dans un ordre aléatoire pour chaque étudiant</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Classe -->
+            <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <p class="text-sm font-bold text-slate-900 mb-1">
+                    <i data-lucide="building-2" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>
+                    Classe cible
+                </p>
+                <p class="text-sm text-slate-600 font-semibold">{{ classroom.name }}</p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-opacity-90 transition flex items-center justify-center gap-2">
+                    <i data-lucide="check" class="w-5 h-5"></i>
+                    Créer l'évaluation
+                </button>
+                <a href="{% url 'core:exams_mgt' %}" class="flex-1 px-6 py-3 bg-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-300 transition text-center flex items-center justify-center gap-2">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

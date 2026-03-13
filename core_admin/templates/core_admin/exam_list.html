@@ -1,0 +1,172 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Gestion Examens | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-8">
+
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">📝 Gestion Examens</h1>
+                <p class="text-slate-500 font-medium">Supervision globale des évaluations et sessions en cours.</p>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'core_admin:dashboard' %}" class="btn btn-outline flex items-center gap-2">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    TABLEAU DE BORD
+                </a>
+            </div>
+        </div>
+
+        <!-- Global Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-8 rounded-[2rem] border border-blue-50 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-primary">
+                        <i data-lucide="file-text" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Éval.</span>
+                </div>
+                <div class="text-3xl font-black text-slate-900">{{ total_exams }}</div>
+            </div>
+
+            <div class="bg-primary p-8 rounded-[2rem] text-white shadow-xl shadow-primary/20">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-white/60 uppercase tracking-widest">Sessions Actives</span>
+                </div>
+                <div class="text-3xl font-black">{{ active_exams }}</div>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2rem] border border-blue-50 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Taux de
+                        Complétion</span>
+                </div>
+                <div class="text-3xl font-black text-slate-900">100%</div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-1">
+            <a href="?status=all"
+                class="px-6 py-4 text-xs font-black transition-all border-b-2 {% if current_status == 'all' %}border-primary text-primary bg-blue-50/30{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %}">
+                TOUTES LES ÉVALUATIONS
+            </a>
+            <a href="?status=active"
+                class="px-6 py-4 text-xs font-black transition-all border-b-2 {% if current_status == 'active' %}border-primary text-primary bg-blue-50/30{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %}">
+                EN COURS
+            </a>
+            <a href="?status=scheduled"
+                class="px-6 py-4 text-xs font-black transition-all border-b-2 {% if current_status == 'scheduled' %}border-primary text-primary bg-blue-50/30{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %}">
+                PROGRAMMÉES
+            </a>
+            <a href="?status=ended"
+                class="px-6 py-4 text-xs font-black transition-all border-b-2 {% if current_status == 'ended' %}border-primary text-primary bg-blue-50/30{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %}">
+                TERMINÉES
+            </a>
+        </div>
+
+        <!-- Exams Table -->
+        <div class="bg-white rounded-[2rem] border border-blue-50 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-50/50">
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                Détails de l'Examen</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Classe
+                                / Professeur</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                Disponibilité</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Statut
+                            </th>
+                            <th
+                                class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for exam in exams %}
+                        <tr class="hover:bg-blue-50/10 transition-colors group">
+                            <td class="px-8 py-5">
+                                <div
+                                    class="text-sm font-black text-slate-900 group-hover:text-primary transition-colors">
+                                    {{ exam.title }}</div>
+                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                                    {{ exam.questions.count }} Questions • {{ exam.total_duration }} min</div>
+                            </td>
+                            <td class="px-8 py-5">
+                                <div class="text-xs font-black text-slate-700">
+                                    {{ exam.classroom.name|default:"Toutes les classes" }}</div>
+                                <div class="text-[10px] text-slate-400 font-medium">Par Prof.
+                                    {{ exam.created_by.get_full_name }}</div>
+                            </td>
+                            <td class="px-8 py-5">
+                                <div class="text-[11px] font-bold text-slate-600">Du
+                                    {{ exam.available_from|date:"d/m H:i" }}</div>
+                                <div class="text-[11px] font-bold text-slate-400 italic">Au
+                                    {{ exam.available_until|date:"d/m H:i" }}</div>
+                            </td>
+                            <td class="px-8 py-5">
+                                {% with status=exam.get_availability_status %}
+                                {% if status == 'available' %}
+                                <span
+                                    class="px-3 py-1.5 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase rounded-lg border border-emerald-100 flex items-center gap-1.5 w-fit">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> EN COURS
+                                </span>
+                                {% elif status == 'not_started' %}
+                                <span
+                                    class="px-3 py-1.5 bg-blue-50 text-primary text-[10px] font-black uppercase rounded-lg border border-blue-100 flex items-center gap-1.5 w-fit">
+                                    PROGRAMMÉ
+                                </span>
+                                {% else %}
+                                <span
+                                    class="px-3 py-1.5 bg-slate-50 text-slate-400 text-[10px] font-black uppercase rounded-lg border border-slate-100 flex items-center gap-1.5 w-fit">
+                                    TERMINÉ
+                                </span>
+                                {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td class="px-8 py-5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'core_admin:admin_exam_preview' exam.id %}"
+                                        class="p-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm"
+                                        title="Consulter l'examen">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </a>
+
+                                    {% if exam.get_availability_status == 'available' %}
+                                    <form action="{% url 'core_admin:force_stop_exam' exam.id %}" method="post"
+                                        onsubmit="return confirm('Arrêt forcé immédiat ? Les étudiants ne pourront plus soumettre leurs réponses.');">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                            class="p-2.5 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white transition-all shadow-sm"
+                                            title="Arrêt forcé">
+                                            <i data-lucide="square" class="w-4 h-4"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-20 text-center text-slate-400 italic font-medium">Aucun examen
+                                correspondant aux critères.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

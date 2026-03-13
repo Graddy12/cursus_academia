@@ -1,0 +1,112 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Examens & Évaluations | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-12 text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-2xl mb-6">
+            <i data-lucide="clipboard-check" class="w-8 h-8 text-primary"></i>
+        </div>
+        <h1 class="text-4xl font-black text-slate-900 mb-3">Examens & Évaluations</h1>
+        <p class="text-slate-500 font-medium max-w-xl mx-auto">Consultez vos examens à venir ou passés et suivez vos
+            performances.</p>
+    </div>
+
+    <!-- Exam Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for exam in exams %}
+        <div
+            class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col">
+            <!-- Top color bar -->
+            <div class="h-1.5 {% if exam.is_published %}bg-primary{% else %}bg-slate-300{% endif %}"></div>
+            <div class="p-8 flex flex-col flex-1">
+                <!-- Top Row -->
+                <div class="flex items-center justify-between mb-5">
+                    <span
+                        class="px-3 py-1 bg-primary/10 text-primary text-[11px] font-black uppercase tracking-widest rounded-full">
+                        {{ exam.classroom.name }}
+                    </span>
+                    <span
+                        class="px-3 py-1 bg-amber-50 text-amber-700 text-[11px] font-black uppercase tracking-widest rounded-full flex items-center gap-1">
+                        <i data-lucide="timer" class="w-3 h-3"></i> {{ exam.total_duration }} min
+                    </span>
+                </div>
+
+                <!-- Title & Description -->
+                <h2
+                    class="text-xl font-black text-slate-900 mb-2 group-hover:text-primary transition-colors leading-tight">
+                    {{ exam.title }}
+                </h2>
+
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="px-2 py-0.5 bg-slate-100 text-slate-500 text-[10px] font-black uppercase rounded">
+                        {% if exam.classroom.semester %}{{ exam.classroom.semester.name }}{% else %}Général{% endif %}
+                    </span>
+                    {% if not exam.is_published %}
+                    <span
+                        class="px-2 py-0.5 bg-slate-50 text-slate-400 text-[10px] font-black uppercase rounded italic">Brouillon</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-slate-400 text-sm leading-relaxed mb-6 flex-1">{{ exam.description|truncatewords:15 }}
+                </p>
+
+                <!-- Footer Info -->
+                <div class="flex items-center justify-between text-slate-500 text-xs mb-6 px-1">
+                    <div class="flex items-center gap-1.5 font-bold">
+                        <i data-lucide="help-circle" class="w-4 h-4 text-primary"></i>
+                        <span>{{ exam.questions.count }} question{{ exam.questions.count|pluralize }}</span>
+                    </div>
+                    {% if exam.max_attempts > 1 %}
+                    <div class="flex items-center gap-1.5 font-bold text-secondary">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>{{ exam.max_attempts }} tentatives</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-5 border-t border-slate-50">
+                    {% if user.role == 'student' %}
+                    <a href="{% url 'exams:start' exam.id %}"
+                        class="w-full flex items-center justify-center gap-2 py-3 bg-primary text-white font-black rounded-xl shadow-sm shadow-primary/20 hover:bg-primary-dark transition-all text-sm">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i> Démarrer l'examen
+                    </a>
+                    {% else %}
+                    <div class="flex gap-3">
+                        <a href="{% url 'exams:add_questions' exam.id %}"
+                            class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary text-white font-bold rounded-xl text-sm hover:bg-primary/90 transition-all shadow-sm shadow-primary/20">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Questions
+                        </a>
+                        <a href="{% url 'exams:toggle_status' exam.id %}"
+                            class="p-2.5 border border-slate-200 {% if exam.is_published %}text-emerald-500 border-emerald-100 bg-emerald-50{% else %}text-slate-400{% endif %} font-bold rounded-xl text-sm hover:border-slate-300 transition-all"
+                            title="{% if exam.is_published %}Dépublier{% else %}Publier{% endif %}">
+                            <i data-lucide="{% if exam.is_published %}eye{% else %}eye-off{% endif %}"
+                                class="w-4 h-4"></i>
+                        </a>
+                        <a href="{% url 'exams:stats' exam.id %}"
+                            class="p-2.5 border border-slate-200 text-slate-500 font-bold rounded-xl text-sm hover:border-slate-300 hover:text-slate-700 transition-all"
+                            title="Statistiques">
+                            <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-24 bg-white rounded-3xl border-2 border-dashed border-slate-100 text-center">
+            <div
+                class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mx-auto mb-6">
+                <i data-lucide="file-x" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Aucun examen disponible</h3>
+            <p class="text-slate-400 text-sm">Vos examens apparaîtront ici dès que possible.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

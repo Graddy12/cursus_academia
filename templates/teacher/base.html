@@ -1,0 +1,147 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tableau de Bord Professeur | CURSUS ACADEMIA{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#0047AB',
+                            dark: '#003380',
+                            light: '#dbeafe',
+                        },
+                        secondary: {
+                            DEFAULT: '#EE2737',
+                            dark: '#c41e2b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .sidebar-link {
+            @apply flex items-center gap-3 px-6 py-3 text-slate-700 hover:bg-primary/10 hover:text-primary transition-all;
+        }
+
+        .sidebar-link.active {
+            @apply bg-primary/10 text-primary border-l-4 border-primary;
+        }
+
+        .card-tp {
+            @apply bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-lg transition-all;
+        }
+
+        .stat-box {
+            @apply bg-gradient-to-br from-white to-slate-50 rounded-2xl p-6 border border-slate-100;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="flex">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-white border-r border-slate-200 min-h-screen sticky top-0">
+        <div class="p-6 border-b border-slate-100">
+            <a href="{% url 'core:landing' %}" class="flex items-center gap-2 mb-8">
+                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold">
+                    P
+                </div>
+                <div>
+                    <div class="font-black text-primary">UWB</div>
+                    <div class="text-xs text-slate-500">Professeur</div>
+                </div>
+            </a>
+
+            {% include 'teacher/components/sidebar_nav.html' %}
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col">
+        <!-- Top Navigation Bar -->
+        <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+            <div class="px-8 py-4 flex items-center justify-between">
+                <h1 class="text-2xl font-black text-slate-900">
+                    {% block page_title %}Tableau de Bord{% endblock %}
+                </h1>
+
+                <div class="flex items-center gap-6">
+                    <!-- User Menu -->
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <p class="text-sm font-bold text-slate-900">{{ user.get_full_name }}</p>
+                            <p class="text-xs text-slate-500">Professeur</p>
+                        </div>
+                        <a href="{% url 'core:chat_list' %}" class="relative p-2 hover:bg-slate-100 rounded-lg transition">
+                            <i data-lucide="message-square" class="w-5 h-5 text-slate-600"></i>
+                        </a>
+                        <a href="/admin/" target="_blank" class="p-2 hover:bg-slate-100 rounded-lg transition">
+                            <i data-lucide="settings" class="w-5 h-5 text-slate-600"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Messages d'alerte -->
+        {% if messages %}
+        <div class="px-8 pt-6">
+            {% for message in messages %}
+            <div class="mb-4 p-4 rounded-xl border-l-4 flex items-center gap-3
+                {% if message.tags == 'success' %}border-emerald-500 bg-emerald-50/90 text-emerald-800
+                {% elif message.tags == 'warning' %}border-amber-500 bg-amber-50/90 text-amber-800
+                {% elif message.tags == 'error' %}border-red-500 bg-red-50/90 text-red-800
+                {% else %}border-blue-500 bg-blue-50/90 text-blue-800{% endif %}">
+                <i data-lucide="{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}x-circle{% else %}info{% endif %}" class="w-5 h-5"></i>
+                <p class="font-medium">{{ message }}</p>
+                <button onclick="this.parentElement.remove()"
+                    class="ml-auto opacity-50 hover:opacity-100 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        <div class="px-8 py-8 flex-1">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

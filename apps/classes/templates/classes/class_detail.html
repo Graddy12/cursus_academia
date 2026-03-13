@@ -1,0 +1,507 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}{{ classroom.name }} | CURSUS ACADEMIA{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tab-btn.active {
+        color: var(--primary);
+        border-bottom: 3px solid var(--primary);
+        background: var(--bg);
+    }
+
+    .module-card:hover {
+        transform: translateX(10px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Class Header -->
+    <div
+        class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex items-center gap-6">
+            <div
+                class="w-20 h-20 bg-primary text-white rounded-2xl flex items-center justify-center text-3xl font-black shadow-xl shadow-primary/20">
+                {{ classroom.name|slice:":2"|upper }}
+            </div>
+            <div>
+                <div class="flex items-center gap-3 mb-2">
+                    <h1 class="text-3xl font-black text-slate-900">{{ classroom.name }}</h1>
+                    {% if classroom.semester %}
+                    <span
+                        class="px-3 py-1 bg-secondary/10 text-secondary text-[10px] font-black uppercase tracking-widest rounded-full">
+                        {{ classroom.semester.name }}
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-slate-500 font-medium">Par Prof. {{ classroom.teacher.get_full_name }} •
+                    {{ classroom.academic_year|default:"Session en cours" }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            {% if is_teacher %}
+            <div class="bg-slate-50 px-5 py-3 rounded-2xl border border-slate-100">
+                <p class="text-[10px] font-black uppercase text-slate-400 mb-1">Code d'invitation</p>
+                <div class="flex items-center gap-2">
+                    <code class="text-lg font-black text-primary">{{ classroom.invitation_code }}</code>
+                    <button class="text-slate-400 hover:text-primary transition-colors"
+                        onclick="navigator.clipboard.writeText('{{ classroom.invitation_code }}'); alert('Code copié !')">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+            <div class="flex flex-col items-end">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Status</span>
+                <span
+                    class="flex items-center gap-2 text-sm font-black text-emerald-500 bg-emerald-50 px-4 py-2 rounded-xl">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Actif
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex gap-2 border-b border-slate-200 mb-8 overflow-x-auto pb-1">
+        <button onclick="switchTab('modules')" id="tab-modules"
+            class="tab-btn active px-6 py-4 text-sm font-bold text-slate-500 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="layers" class="w-4 h-4"></i> Programme & Ressources
+        </button>
+        <button onclick="switchTab('assignments')" id="tab-assignments"
+            class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i> Travaux Pratiques
+        </button>
+        <button onclick="switchTab('exams')" id="tab-exams"
+            class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i> Examens
+        </button>
+        <button onclick="switchTab('students')" id="tab-students"
+            class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="users" class="w-4 h-4"></i> Étudiants
+        </button>
+        <button onclick="switchTab('gradebook')" id="tab-gradebook"
+            class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Notes & Stats
+        </button>
+        {% if is_teacher %}
+        <button onclick="switchTab('settings')" id="tab-settings"
+            class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 transition-all flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="settings" class="w-4 h-4"></i> Paramètres
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Tabs Content -->
+    <div id="content-modules" class="tab-content animate-fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Syllabus & Modules -->
+            <div class="lg:col-span-2 space-y-8">
+                {% if classroom.syllabus %}
+                <div class="bg-emerald-50 rounded-3xl p-6 border border-emerald-100 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-emerald-500 shadow-sm">
+                            <i data-lucide="file-text" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-emerald-900 text-sm">Syllabus du cours</h4>
+                            <p class="text-xs text-emerald-600">Plan détaillé et objectifs d'apprentissage</p>
+                        </div>
+                    </div>
+                    <a href="{{ classroom.syllabus.url }}"
+                        class="btn btn-sm bg-white text-emerald-600 border-emerald-100" target="_blank">Ouvrir le
+                        PDF</a>
+                </div>
+                {% endif %}
+
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Modules de cours</h2>
+                    {% if is_teacher %}
+                    <a href="{% url 'classes:add_module' classroom.pk %}" class="btn btn-primary btn-sm">+ Ajouter un
+                        Module</a>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-4">
+                    {% for module in modules %}
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 module-card transition-all">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-black text-slate-900">{{ module.title }}</h3>
+                            {% if is_teacher %}
+                            <div class="flex gap-2">
+                                <a href="{% url 'classes:add_resource' module.pk %}"
+                                    class="p-2 text-slate-400 hover:text-primary" title="Ajouter une ressource">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </a>
+                                <button class="p-2 text-slate-400 hover:text-secondary"><i data-lucide="edit-2"
+                                        class="w-4 h-4"></i></button>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-slate-500 mb-6">{{ module.description }}</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {% if module.file %}
+                            <a href="{{ module.file.url }}" target="_blank"
+                                class="flex items-center gap-3 p-4 bg-primary/5 rounded-2xl border border-primary/20 hover:bg-primary/10 transition-all group">
+                                <div
+                                    class="w-10 h-10 bg-primary text-white rounded-xl flex items-center justify-center">
+                                    <i data-lucide="file-check" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-slate-900 line-clamp-1">Support de cours direct</p>
+                                    <p class="text-[10px] text-primary uppercase font-black tracking-widest">Document
+                                        principal</p>
+                                </div>
+                            </a>
+                            {% endif %}
+
+                            {% for res in module.resources.all %}
+                            <a href="{% if res.file %}{{ res.file.url }}{% else %}{{ res.url }}{% endif %}"
+                                target="_blank"
+                                class="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl hover:bg-primary/5 border border-transparent hover:border-primary/20 transition-all group">
+                                <div
+                                    class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all">
+                                    {% if res.resource_type == 'pdf' %}<i data-lucide="file-text" class="w-5 h-5"></i>
+                                    {% elif res.resource_type == 'video' %}<i data-lucide="play-circle"
+                                        class="w-5 h-5"></i>
+                                    {% else %}<i data-lucide="link" class="w-5 h-5"></i>{% endif %}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800 line-clamp-1">{{ res.title }}</p>
+                                    <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest">
+                                        {{ res.get_resource_type_display }}</p>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-20 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-100">
+                        <p class="text-slate-400 font-medium">Contenu en cours de préparation...</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Column: Announcements & Info -->
+            <div class="space-y-8">
+                <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                            <i data-lucide="megaphone" class="w-5 h-5 text-secondary"></i> Annonces
+                        </h2>
+                        {% if is_teacher %}
+                        <a href="{% url 'classes:add_announcement' classroom.pk %}"
+                            class="text-primary hover:scale-110 transition-transform">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-4">
+                        {% for sub in announcements %}
+                        <div
+                            class="p-4 bg-slate-50 rounded-2xl {% if sub.is_pinned %}border-l-4 border-secondary{% endif %}">
+                            <h4 class="font-bold text-sm mb-1 text-slate-900">{{ sub.title }}</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mb-2">{{ sub.content }}</p>
+                            <span
+                                class="text-[10px] text-slate-400 font-medium">{{ sub.created_at|date:"d M Y" }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-center text-xs text-slate-400 py-4 italic">Aucune annonce pour le moment.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div
+                    class="bg-secondary p-8 rounded-3xl text-white shadow-xl shadow-secondary/20 overflow-hidden relative group">
+                    <i data-lucide="help-circle"
+                        class="absolute -bottom-6 -right-6 w-32 h-32 text-white/10 group-hover:scale-125 transition-transform"></i>
+                    <h3 class="text-xl font-black mb-4">Besoin d'aide ?</h3>
+                    <p class="text-white/80 text-sm mb-6 leading-relaxed">
+                        Si vous avez des questions sur le contenu ou les ressources, n'hésitez pas à contacter
+                        l'enseignant ou à utiliser le forum de discussion.
+                    </p>
+                    <a href="{% url 'core:chat_list' %}"
+                        class="inline-flex items-center gap-2 px-6 py-3 bg-white text-secondary font-black rounded-xl hover:bg-slate-50 transition-colors">
+                        Contacter Prof
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden tabs -->
+    <div id="content-assignments" class="tab-content hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black text-slate-900">Travaux Pratiques</h2>
+                {% if is_teacher %}
+                <a href="{% url 'assignments:tp_create' classroom.pk %}" class="btn btn-primary btn-sm">+ Créer un
+                    TP</a>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for tp in classroom.assignments.all %}
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-primary/20 transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">{{ tp.title }}</h3>
+                            <p class="text-xs text-slate-400 font-medium uppercase tracking-widest">Deadline:
+                                {{ tp.deadline|date:"d M Y H:i" }}</p>
+                        </div>
+                        <span
+                            class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-black uppercase rounded-full">En
+                            cours</span>
+                    </div>
+                    <p class="text-sm text-slate-500 line-clamp-2 mb-6">{{ tp.description }}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400">{{ tp.submissions.count }} rendus</span>
+                        <a href="{% url 'assignments:tp_detail' tp.pk %}"
+                            class="text-primary font-black text-sm flex items-center gap-1">
+                            Détails <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full py-12 text-center">
+                    <p class="text-slate-400 italic">Aucun TP publié pour le moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div id="content-exams" class="tab-content hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black text-slate-900">Examens & Quiz</h2>
+                {% if is_teacher %}
+                <a href="{% url 'exams:exam_create' classroom.pk %}" class="btn btn-secondary btn-sm">+ Créer un
+                    Examen</a>
+                {% endif %}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for exam in classroom.exams.all %}
+                <div
+                    class="p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-secondary/20 transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-lg font-black text-slate-900">{{ exam.title }}</h3>
+                        <span
+                            class="px-3 py-1 bg-secondary/10 text-secondary text-[10px] font-black uppercase rounded-full">Examen</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-6">{{ exam.duration }} minutes • {{ exam.questions.count }}
+                        questions</p>
+                    <a href="{% url 'exams:exam_list' %}"
+                        class="text-secondary font-black text-sm flex items-center gap-1">
+                        Accéder <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-span-full py-12 text-center">
+                    <p class="text-slate-400 italic">Aucun examen de disponible.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div id="content-students" class="tab-content hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black text-slate-900">Liste des Étudiants ({{ classroom.students.count }})</h2>
+                {% if is_teacher %}
+                <div class="flex gap-2">
+                    <a href="{% url 'classes:take_attendance' classroom.pk %}" class="btn btn-secondary btn-sm">Faire
+                        l'appel</a>
+                    <a href="{% url 'classes:export_gradebook' classroom.pk %}" class="btn btn-outline btn-sm">Exporter
+                        en
+                        CSV</a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for student in classroom.students.all %}
+                <div
+                    class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-primary/30 transition-all">
+                    <div
+                        class="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center font-bold text-primary">
+                        {{ student.first_name|slice:":1" }}{{ student.last_name|slice:":1" }}
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-900">{{ student.get_full_name }}</p>
+                        <p class="text-xs text-slate-400">{{ student.email }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="col-span-full py-12 text-center text-slate-400 font-medium italic">Aucun étudiant inscrit pour
+                    le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div id="content-gradebook" class="tab-content hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black text-slate-900">Carnet de Notes</h2>
+                <a href="{% url 'classes:export_gradebook' classroom.pk %}"
+                    class="btn btn-primary btn-sm bg-emerald-600 border-emerald-600">Exporter les notes</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr
+                            class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">
+                            <th class="p-4">Étudiant</th>
+                            {% for tp in classroom.assignments.all %}
+                            <th class="p-4">{{ tp.title }}</th>
+                            {% endfor %}
+                            <th class="p-4">Moyenne</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for student in classroom.students.all %}
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="p-4 text-sm font-bold text-slate-900">{{ student.get_full_name }}</td>
+                            {% for tp in classroom.assignments.all %}
+                            <td class="p-4 text-sm text-slate-500">-</td>
+                            {% endfor %}
+                            <td class="p-4 font-black text-primary text-sm">0.00</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if is_teacher %}
+    <div id="content-settings" class="tab-content hidden animate-fade-in">
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm max-w-2xl">
+            <h2 class="text-2xl font-black text-slate-900 mb-8">Paramètres de la Classe</h2>
+            <div class="space-y-6">
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                    <h3 class="font-bold text-slate-900 mb-2">Visibilité de la classe</h3>
+                    <p class="text-sm text-slate-500 mb-4">La classe est actuellement
+                        <strong>{% if classroom.is_active %}Active{% else %}Archivée / Inactive{% endif %}</strong>.
+                    </p>
+                    <a href="{% url 'classes:archive_class' classroom.pk %}"
+                        class="px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm inline-block">
+                        {% if classroom.is_active %}Masquer la classe{% else %}Réactiver la classe{% endif %}
+                    </a>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                    <h3 class="font-bold text-slate-900 mb-2">Code d'invitation</h3>
+                    <div class="flex items-center gap-4">
+                        <code class="text-xl font-black text-primary">{{ classroom.invitation_code }}</code>
+                        <a href="{% url 'classes:regenerate_code' classroom.pk %}"
+                            class="px-4 py-2 bg-primary text-white font-bold rounded-lg text-sm inline-block">Régénérer</a>
+                    </div>
+                </div>
+
+                <!-- Soumission de la Fiche de Cotation -->
+                <div
+                    class="p-8 bg-indigo-900 rounded-3xl text-white shadow-xl shadow-indigo-200 relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-black mb-2 flex items-center gap-2">
+                            <i data-lucide="clipboard-check" class="w-6 h-6"></i> Fiche de Cotation Finale
+                        </h3>
+                        <p class="text-indigo-200 text-sm mb-6 leading-relaxed">
+                            Une fois le cours terminé, soumettez votre fiche de cotation finale (Excel/PDF) pour
+                            validation administrative.
+                        </p>
+
+                        <form action="{% url 'classes:submit_grading_sheet' classroom.pk %}" method="post"
+                            enctype="multipart/form-data" class="space-y-4">
+                            {% csrf_token %}
+                            <div class="flex flex-col gap-4">
+                                <input type="file" name="grading_sheet" required
+                                    class="block w-full text-xs text-indigo-200
+                                    file:mr-4 file:py-2.5 file:px-6
+                                    file:rounded-xl file:border-0
+                                    file:text-xs file:font-black
+                                    file:bg-white/10 file:text-white
+                                    hover:file:bg-white/20 transition-all cursor-pointer bg-white/5 border border-white/10 rounded-2xl p-2">
+                                <button type="submit"
+                                    class="w-full py-4 bg-white text-indigo-900 font-black rounded-2xl hover:scale-[1.02] transition-all shadow-lg flex items-center justify-center gap-2">
+                                    <i data-lucide="send" class="w-5 h-5"></i>
+                                    SOUMETTRE À L'ADMINISTRATION
+                                </button>
+                            </div>
+                        </form>
+
+                        {% with last_sheet=classroom.grading_sheets.first %}
+                        {% if last_sheet %}
+                        <div class="mt-6 pt-6 border-t border-white/10 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-white/10 rounded-lg">
+                                    <i data-lucide="info" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase opacity-60">Dernière soumission</p>
+                                    <p class="text-xs font-bold">{{ last_sheet.created_at|date:"d M Y" }}</p>
+                                </div>
+                            </div>
+                            <div
+                                class="px-3 py-1 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest">
+                                {{ last_sheet.get_status_display }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+                <div class="p-6 border border-red-100 bg-red-50 rounded-2xl">
+                    <h3 class="font-bold text-red-900 mb-2">Zone de danger</h3>
+                    <p class="text-sm text-red-600 mb-4">La suppression d'une classe est irréversible.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="{% url 'classes:archive_class' classroom.pk %}"
+                            class="px-4 py-2 bg-red-600 text-white font-bold rounded-lg text-sm inline-block">Archiver</a>
+                        <form action="{% url 'classes:delete_class' classroom.pk %}" method="post"
+                            onsubmit="return confirm('Voulez-vous vraiment supprimer cette classe définitivement ?');">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="px-4 py-2 border border-red-600 text-red-600 font-bold rounded-lg text-sm">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchTab(tabId) {
+        // Hide all contents
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        // Show selected content
+        document.getElementById('content-' + tabId).classList.remove('hidden');
+
+        // Update active button
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+
+        // Store tab in URL
+        window.history.replaceState(null, null, `?tab=${tabId}`);
+        lucide.createIcons();
+    }
+
+    // Check for tab in URL on load
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab && document.getElementById('tab-' + tab)) {
+            switchTab(tab);
+        }
+    });
+</script>
+{% endblock %}

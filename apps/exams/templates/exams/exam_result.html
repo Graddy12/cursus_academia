@@ -1,0 +1,76 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Résultats : {{ attempt.exam.title }} | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="card"
+        style="text-align: center; max-width: 600px; margin: 0 auto 3rem; border-top: 8px solid {% if is_passed %}var(--success){% else %}var(--secondary){% endif %};">
+        <h1 style="font-size: 1.5rem; margin-bottom: 2rem;">Rapport d'Examen</h1>
+
+        <div style="font-size: 3.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">
+            {{ total_score|floatformat:2 }} / {{ max_possible|floatformat:0 }}
+        </div>
+        <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 2rem;">
+            Score : {{ percent|floatformat:1 }}%
+            <span style="color: {% if is_passed %}var(--success){% else %}var(--secondary){% endif %};">
+                [{% if is_passed %}RÉUSSI{% else %}ÉCHEC{% endif %}]
+            </span>
+        </div>
+
+        <div
+            style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid var(--border); padding-top: 2rem;">
+            <div>
+                <span style="display: block; font-size: 0.8rem; color: var(--muted); text-transform: uppercase;">Moyenne
+                    requise</span>
+                <span style="font-weight: 700;">{{ attempt.exam.passing_score }}%</span>
+            </div>
+            <div>
+                <span style="display: block; font-size: 0.8rem; color: var(--muted); text-transform: uppercase;">Temps
+                    utilisé</span>
+                <span style="font-weight: 700;">{{ attempt.created_at|timesince:attempt.end_time }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h2 style="margin-bottom: 2rem; border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem;">Correction
+            (QCM uniquement)</h2>
+
+        {% for answer in answers %}
+        <div class="card"
+            style="margin-bottom: 1.5rem; border-left: 5px solid {% if answer.score_earned > 0 %}var(--success){% else %}var(--border){% endif %};">
+            <p style="font-weight: 700; margin-bottom: 1rem;">Question {{ forloop.counter }} : {{ answer.question.text
+                }}</p>
+
+            {% if answer.question.question_type == 'mcq' %}
+            <div style="margin-bottom: 1rem;">
+                <span style="font-size: 0.9rem; color: var(--muted);">Votre réponse :</span>
+                <div
+                    style="padding: 0.8rem; border-radius: var(--radius-sm); background: {% if answer.selected_choice.is_correct %}#d1fae5{% else %}#fee2e2{% endif %}; margin-top: 0.5rem;">
+                    <strong>{{ answer.selected_choice.text|default:"(Aucune réponse)" }}</strong>
+                    {% if answer.selected_choice.is_correct %}<i data-lucide="check-circle" class="w-5 h-5 inline" style="margin-left: 0.5rem; color: #10b981;"></i>{% else %}<i data-lucide="x-circle" class="w-5 h-5 inline" style="margin-left: 0.5rem; color: #ef4444;"></i>{% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="margin-bottom: 1rem;">
+                <span style="font-size: 0.9rem; color: var(--muted);">Réponse soumise :</span>
+                <pre
+                    style="background: var(--bg); padding: 1rem; border-radius: var(--radius-sm); margin-top: 0.5rem; white-space: pre-wrap;">{{ answer.text_content }}</pre>
+            </div>
+            <div style="text-align: right; color: var(--muted); font-size: 0.8rem;">Correction manuelle requise pour ce
+                type de question.</div>
+            {% endif %}
+
+            <div style="text-align: right; font-weight: 800; color: var(--primary);">
+                Score : {{ answer.score_earned }} / {{ answer.question.points }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 4rem;">
+        <a href="{% url 'exams:exam_list' %}" class="btn btn-outline">Retour à la liste des examens</a>
+    </div>
+</div>
+{% endblock %}

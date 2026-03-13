@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Publier un Projet | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="card form-card">
+        <div class="card-header">
+            <h1 class="card-title"><i data-lucide="rocket" class="w-6 h-6 inline" style="margin-right: 0.5rem;"></i> Publier un nouveau projet</h1>
+            <p style="color: var(--muted);">Partagez votre travail avec la communauté ou sauvegardez-le en privé.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" style="margin-top: 2rem;">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="title">Titre du projet</label>
+                <input type="text" name="title" id="title" class="form-control"
+                    placeholder="Ex: Système de Gestion de Stock v1.0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="language">Langage de programmation principal</label>
+                <input type="text" name="language" id="language" class="form-control"
+                    placeholder="Ex: Python, Java, JavaScript..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description détaillée</label>
+                <textarea name="description" id="description" class="form-control" rows="6"
+                    placeholder="Expliquez le but du projet, les technologies utilisées..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="visibility">Visibilité du projet</label>
+                <select name="visibility" id="visibility" class="form-control">
+                    <option value="public"><i data-lucide="globe" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>Public (Visible par tous les étudiants)</option>
+                    <option value="private"><i data-lucide="lock" class="w-4 h-4 inline" style="margin-right: 0.3rem;"></i>Privé (Uniquement visible par moi et les professeurs)</option>
+                </select>
+            </div>
+
+            <div class="form-group"
+                style="padding: 1.5rem; background: var(--bg); border: 2px dashed var(--border); border-radius: var(--radius); text-align: center;">
+                <label for="file" style="display: block; margin-bottom: 1rem; cursor: pointer;">
+                    <strong><i data-lucide="folder" class="w-5 h-5 inline" style="margin-right: 0.3rem;"></i>Sélectionner l'archive du projet (.ZIP)</strong>
+                </label>
+                <input type="file" name="file" id="file" class="form-control" accept=".zip" required>
+                <p style="font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem;">Poids maximum recommandé : 50 Mo
+                </p>
+            </div>
+
+            <div style="display: grid; gap: 1rem; margin-top: 3rem;">
+                <button type="submit" class="btn btn-secondary btn-block"
+                    style="justify-content: center; font-size: 1.1rem; padding: 1rem;">
+                    Publier le projet dans la galerie
+                </button>
+                <a href="{% url 'projects:project_list' %}" class="btn btn-outline btn-block"
+                    style="justify-content: center;">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

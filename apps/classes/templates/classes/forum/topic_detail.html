@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ topic.title }} | Forum{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-16">
+    <div class="mb-12">
+        <a href="{% url 'classes:forum_list' topic.classroom.pk %}"
+            class="inline-flex items-center text-slate-400 hover:text-primary transition-colors mb-6 text-sm">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Retour au forum
+        </a>
+        <div class="flex items-center gap-4 mb-2">
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">{{ topic.title }}</h1>
+            {% if topic.is_closed %}
+            <span
+                class="px-3 py-1 bg-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-full">Sujet
+                fermé</span>
+            {% endif %}
+        </div>
+        <p class="text-slate-500 font-medium">Ouvert par {{ topic.author.get_full_name }} le
+            {{ topic.created_at|date:"d F Y à H:i" }}</p>
+    </div>
+
+    <div class="space-y-6">
+        {% for post in posts %}
+        <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 transition-all">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center font-bold">
+                        {{ post.author.first_name|slice:":1" }}{{ post.author.last_name|slice:":1" }}
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-900 leading-none mb-1">{{ post.author.get_full_name }}</p>
+                        <p class="text-xs text-slate-400 font-medium">{{ post.author.get_role_display }}</p>
+                    </div>
+                </div>
+                <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">
+                    {{ post.created_at|timesince }}</p>
+            </div>
+            <div class="prose prose-slate max-w-none text-slate-700 leading-relaxed">
+                {{ post.content|linebreaks }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not topic.is_closed %}
+    <div class="mt-12 bg-slate-50 rounded-3xl p-8 border border-slate-100">
+        <h3 class="text-xl font-black text-slate-900 mb-6">Ajouter une réponse</h3>
+        <form method="post" action="{% url 'classes:add_post' topic.pk %}" class="space-y-6">
+            {% csrf_token %}
+            <textarea name="content" rows="5" required
+                class="w-full px-5 py-4 bg-white border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all shadow-sm"
+                placeholder="Exprimez votre avis ou posez votre question..."></textarea>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                    class="px-10 py-4 bg-primary text-white font-black rounded-2xl shadow-xl shadow-primary/25 hover:scale-105 active:scale-95 transition-all">
+                    Publier la réponse
+                </button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="mt-12 text-center py-10 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+        <p class="text-slate-400 font-medium italic">Ce sujet est fermé aux nouvelles réponses.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

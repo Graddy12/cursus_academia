@@ -1,0 +1,54 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Plans — CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<section class="py-16 px-4">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h1 class="text-4xl font-black mb-4">Choisissez votre plan</h1>
+            <p class="text-lg text-slate-500 max-w-xl mx-auto">30 jours d'essai gratuit sur tous les plans — aucune carte bancaire requise.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {% for plan in plans %}
+            <div class="relative p-8 rounded-2xl border-2 {% if plan.is_featured %}border-primary shadow-xl scale-105{% else %}border-slate-200{% endif %} bg-white">
+                {% if plan.is_featured %}
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-sm font-bold rounded-full">Recommandé</div>
+                {% endif %}
+                <h3 class="text-2xl font-bold mb-2">{{ plan.name }}</h3>
+                <p class="text-slate-500 mb-6 text-sm">{{ plan.description }}</p>
+                <div class="mb-8">
+                    <span class="text-5xl font-black text-emerald-600">Gratuit</span>
+                    <p class="text-sm text-slate-400 mt-1">30 jours d'essai — aucune carte requise</p>
+                </div>
+                <ul class="space-y-3 mb-8 text-sm">
+                    <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> {% if plan.max_users == 0 %}Utilisateurs illimités{% else %}{{ plan.max_users }} utilisateurs{% endif %}</li>
+                    <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> {% if plan.max_classes == 0 %}Classes illimitées{% else %}{{ plan.max_classes }} classes{% endif %}</li>
+                    <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> {{ plan.max_storage_mb }} Mo stockage</li>
+                    <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> {{ plan.max_exams_per_month }} examens/mois</li>
+                    <li class="flex items-center gap-2">
+                        {% if plan.has_custom_branding %}<i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>{% else %}<i data-lucide="x" class="w-4 h-4 text-slate-300"></i>{% endif %}
+                        Branding personnalisé
+                    </li>
+                    <li class="flex items-center gap-2">
+                        {% if plan.has_advanced_analytics %}<i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>{% else %}<i data-lucide="x" class="w-4 h-4 text-slate-300"></i>{% endif %}
+                        Analytiques avancées
+                    </li>
+                    <li class="flex items-center gap-2">
+                        {% if plan.has_api_access %}<i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>{% else %}<i data-lucide="x" class="w-4 h-4 text-slate-300"></i>{% endif %}
+                        Accès API
+                    </li>
+                    <li class="flex items-center gap-2">
+                        {% if plan.has_priority_support %}<i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>{% else %}<i data-lucide="x" class="w-4 h-4 text-slate-300"></i>{% endif %}
+                        Support prioritaire
+                    </li>
+                </ul>
+                <a href="{% url 'tenants:register_organization' %}?plan={{ plan.id }}" class="block w-full py-3 text-center rounded-xl font-bold transition {% if plan.is_featured %}bg-primary text-white hover:bg-primary-dark{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">
+                    Essai gratuit 30 jours
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

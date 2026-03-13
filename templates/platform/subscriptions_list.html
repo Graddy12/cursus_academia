@@ -1,0 +1,87 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Abonnements — CURSUS ACADEMIA Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-2 text-slate-400 text-sm mb-3">
+                <a href="{% url 'platform:dashboard' %}" class="hover:text-white">Dashboard</a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-white">Abonnements</span>
+            </div>
+            <h1 class="text-2xl font-black">Abonnements</h1>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 -mt-4">
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-4 text-center">
+                <p class="text-2xl font-black text-emerald-600">{{ stats.active }}</p>
+                <p class="text-xs text-slate-500">Actifs</p>
+            </div>
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-4 text-center">
+                <p class="text-2xl font-black text-blue-600">{{ stats.trial }}</p>
+                <p class="text-xs text-slate-500">Essais</p>
+            </div>
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-4 text-center">
+                <p class="text-2xl font-black text-amber-600">{{ stats.past_due }}</p>
+                <p class="text-xs text-slate-500">En retard</p>
+            </div>
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-4 text-center">
+                <p class="text-2xl font-black text-red-600">{{ stats.cancelled }}</p>
+                <p class="text-xs text-slate-500">Annulés</p>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-xl shadow border border-slate-100 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase text-xs">
+                        <th class="px-6 py-4 text-left font-semibold">Organisation</th>
+                        <th class="px-6 py-4 text-left font-semibold">Plan</th>
+                        <th class="px-6 py-4 text-left font-semibold">Statut</th>
+                        <th class="px-6 py-4 text-left font-semibold">Cycle</th>
+                        <th class="px-6 py-4 text-left font-semibold">Début</th>
+                        <th class="px-6 py-4 text-left font-semibold">Fin</th>
+                        <th class="px-6 py-4 text-left font-semibold">Fin essai</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for sub in subscriptions %}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-6 py-4 font-semibold">
+                            <a href="{% url 'platform:organization_detail' sub.organization.id %}" class="hover:text-primary">{{ sub.organization.name }}</a>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold">{{ sub.plan.name }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                {% if sub.status == 'active' %}bg-emerald-100 text-emerald-700
+                                {% elif sub.status == 'trial' %}bg-blue-100 text-blue-700
+                                {% elif sub.status == 'past_due' %}bg-amber-100 text-amber-700
+                                {% elif sub.status == 'cancelled' %}bg-red-100 text-red-700
+                                {% else %}bg-slate-100 text-slate-500{% endif %}">
+                                {{ sub.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600">{{ sub.get_billing_cycle_display }}</td>
+                        <td class="px-6 py-4 text-slate-400">{{ sub.start_date|date:"d/m/Y" }}</td>
+                        <td class="px-6 py-4 text-slate-400">{{ sub.end_date|date:"d/m/Y"|default:"—" }}</td>
+                        <td class="px-6 py-4 text-slate-400">{{ sub.trial_end|date:"d/m/Y"|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-slate-400">Aucun abonnement trouvé.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

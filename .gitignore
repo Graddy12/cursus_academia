@@ -1,0 +1,42 @@
+# ─── Python ───────────────────────────────────────────────────────────────────
+*.py[cod]
+__pycache__/
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# ─── Environnement ───────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+venv/
+env/
+.venv/
+
+# ─── Django ───────────────────────────────────────────────────────────────────
+*.log
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/avatars/
+media/assignments/
+media/grading_sheets/
+media/modules/
+media/projects/
+media/resources/
+
+# ─── IDE / Éditeur ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── OS ───────────────────────────────────────────────────────────────────────
+desktop.ini
+*.lnk

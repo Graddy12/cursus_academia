@@ -1,0 +1,77 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Résultats de recherche | CURSUS ACADEMIA Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="animate-fade-in space-y-10">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">Résultats pour « {{ query }} »</h1>
+                <p class="text-slate-500 font-medium">Recherche globale dans la base de données.</p>
+            </div>
+            <a href="{% url 'core_admin:dashboard' %}" class="btn btn-outline flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> RETOUR
+            </a>
+        </div>
+
+        <!-- Users Results -->
+        <section class="space-y-6">
+            <h2 class="text-xl font-black text-slate-900 flex items-center gap-3">
+                <i data-lucide="users" class="w-6 h-6 text-primary"></i> Utilisateurs ({{ users|length }})
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for user in users %}
+                <div
+                    class="p-4 bg-white rounded-2xl border border-blue-50 shadow-sm flex items-center justify-between hover:border-primary/30 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-sm font-black text-primary">
+                            {{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900 leading-tight">{{ user.get_full_name }}</p>
+                            <p class="text-xs text-slate-400">{{ user.email }}</p>
+                        </div>
+                    </div>
+                    <span
+                        class="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-blue-50 text-primary border border-blue-100">{{ user.get_role_display }}</span>
+                </div>
+                {% empty %}
+                <p class="text-slate-400 italic text-sm py-4">Aucun utilisateur trouvé.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Classes Results -->
+        <section class="space-y-6">
+            <h2 class="text-xl font-black text-slate-900 flex items-center gap-3">
+                <i data-lucide="school" class="w-6 h-6 text-indigo-500"></i> Classes ({{ classes|length }})
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for class in classes %}
+                <div
+                    class="p-4 bg-white rounded-2xl border border-blue-50 shadow-sm flex items-center justify-between hover:border-indigo-300 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                            <i data-lucide="book-open" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900 leading-tight">{{ class.name }}</p>
+                            <p class="text-xs text-slate-400">Prof. {{ class.teacher.get_full_name }}</p>
+                        </div>
+                    </div>
+                    <a href="{% url 'core_admin:admin_class_detail' class.id %}"
+                        class="p-2 bg-slate-50 rounded-lg text-slate-400 hover:text-indigo-600 transition-all">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <p class="text-slate-400 italic text-sm py-4">Aucune classe trouvée.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

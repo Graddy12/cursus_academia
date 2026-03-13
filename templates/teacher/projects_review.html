@@ -1,0 +1,99 @@
+﻿{% extends "teacher/base.html" %}
+
+{% block title %}Projets Étudiants | CURSUS ACADEMIA{% endblock %}
+{% block page_title %}Projets Étudiants{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Info Banner -->
+    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+        <p class="text-slate-600">
+            Consultez et évaluez les projets de vos étudiants. Vous pouvez laisser des étoiles et des commentaires.
+        </p>
+    </div>
+
+    <!-- Grille des Projets -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for project in page_obj %}
+        <div class="card-tp hover:shadow-lg transition">
+            <!-- Badge Langue -->
+            <div class="flex items-center justify-between mb-4 pb-4 border-b border-slate-100">
+                <span class="px-3 py-1 bg-primary/10 text-primary text-xs font-black uppercase rounded-full">
+                    {{ project.language|default:"N/A" }}
+                </span>
+                <span class="px-3 py-1 {% if project.visibility == 'private' %}bg-amber-50 text-amber-700{% else %}bg-emerald-50 text-emerald-700{% endif %} text-xs font-bold rounded-full">
+                    {% if project.visibility == 'private' %}
+                    <i data-lucide="lock" class="w-3 h-3 inline" style="margin-right: 0.2rem;"></i>Privé
+                    {% else %}
+                    <i data-lucide="globe" class="w-3 h-3 inline" style="margin-right: 0.2rem;"></i>Public
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Titre & Description -->
+            <h3 class="text-lg font-black text-slate-900 mb-2 line-clamp-2">{{ project.title }}</h3>
+            <p class="text-sm text-slate-500 mb-6 line-clamp-3">{{ project.description|truncatewords:25 }}</p>
+
+            <!-- Auteur -->
+            <div class="flex items-center gap-3 mb-6 pb-6 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                    {{ project.author.first_name|first }}{{ project.author.last_name|first }}
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-slate-900">{{ project.author.get_full_name }}</p>
+                    <p class="text-xs text-slate-500">Étudiant</p>
+                </div>
+            </div>
+
+            <!-- Likes & Actions -->
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                <a href="{% url 'projects:like' project.id %}"
+                    class="flex items-center gap-2 text-sm font-bold {% if project.is_liked %}text-secondary{% else %}text-slate-400 hover:text-secondary{% endif %} transition">
+                    <i data-lucide="heart" class="w-4 h-4 {% if project.is_liked %}fill-current{% endif %}"></i>
+                    {{ project.likes_count }}
+                </a>
+                <div class="space-x-2">
+                    <a href="{% url 'projects:detail' project.id %}" target="_blank"
+                        class="text-sm font-bold text-primary hover:underline">
+                        Voir
+                    </a>
+                    <a href="{% url 'projects:download' project.id %}" target="_blank"
+                        class="text-sm font-bold text-slate-600 hover:text-primary transition">
+                        <i data-lucide="download" class="w-4 h-4 inline"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+            <i data-lucide="folder-open" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i>
+            <p class="text-slate-500 font-bold mb-2">Aucun projet trouvé</p>
+            <p class="text-sm text-slate-400">Les projets de vos étudiants apparaîtront ici</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex justify-center gap-4 mt-12">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}"
+            class="px-4 py-2 border border-primary text-primary font-bold rounded-lg hover:bg-primary/10 transition">
+            ← Précédent
+        </a>
+        {% endif %}
+
+        <span class="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-lg">
+            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}"
+            class="px-4 py-2 border border-primary text-primary font-bold rounded-lg hover:bg-primary/10 transition">
+            Suivant →
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

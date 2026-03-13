@@ -1,0 +1,98 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Statistiques : {{ exam.title }} | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'exams:exam_list' %}"
+            style="text-decoration: none; font-size: 0.85rem; font-weight: 700; color: var(--primary);">← RETOUR AUX
+            EXAMENS</a>
+        <h1 class="dashboard-title">Analytique : {{ exam.title }}</h1>
+        <p class="dashboard-subtitle">Classe : {{ exam.classroom.name }} | {{ total_attempts }} participations</p>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="dashboard-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 3rem;">
+        <div class="card stat-card" style="border-top-color: var(--primary);">
+            <div class="stat-number">{{ avg_score|floatformat:1 }}%</div>
+            <div class="stat-label">Moyenne Classe</div>
+        </div>
+        <div class="card stat-card" style="border-top-color: var(--success);">
+            <div class="stat-number">{{ pass_count }}</div>
+            <div class="stat-label">Réussites</div>
+        </div>
+        <div class="card stat-card" style="border-top-color: var(--secondary);">
+            <div class="stat-number">{{ fail_count }}</div>
+            <div class="stat-label">Échecs</div>
+        </div>
+        <div class="card stat-card" style="border-top-color: var(--muted);">
+            <div class="stat-number">{{ pass_percentage|floatformat:0 }}%</div>
+            <div class="stat-label">Taux de réussite</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: 2fr 1fr;">
+        <!-- Student Results Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i data-lucide="users" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Résultats par étudiant</h2>
+            </div>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 2px solid var(--primary-lt);">
+                            <th style="padding: 1rem;">Étudiant</th>
+                            <th style="padding: 1rem;">Score</th>
+                            <th style="padding: 1rem;">Statut</th>
+                            <th style="padding: 1rem;">Temps</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 1rem;">
+                                <span style="font-weight: 600;">{{ result.student.get_full_name }}</span>
+                            </td>
+                            <td style="padding: 1rem; font-weight: 800; color: var(--primary);">
+                                {{ result.total_score|floatformat:2 }}
+                            </td>
+                            <td style="padding: 1rem;">
+                                {% if result.is_passed %}
+                                <span class="badge" style="background: #d1fae5; color: #065f46;">ADMIS</span>
+                                {% else %}
+                                <span class="badge" style="background: #fee2e2; color: #991b1b;">ÉCHEC</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; font-size: 0.85rem; color: var(--muted);">
+                                {{ result.start_time|timesince:result.end_time }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Distribution Info -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i data-lucide="bar-chart-3" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Distribution</h2>
+            </div>
+            <div style="padding: 1rem; background: var(--bg); border-radius: var(--radius); margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Note la plus haute</span>
+                    <strong style="color: var(--success);">{{ max_score|floatformat:1 }}%</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Note la plus basse</span>
+                    <strong style="color: var(--secondary);">{{ min_score|floatformat:1 }}%</strong>
+                </div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--muted);">
+                Ces statistiques sont calculées sur la base des {{ total_attempts }} étudiants ayant soumis leur copie.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

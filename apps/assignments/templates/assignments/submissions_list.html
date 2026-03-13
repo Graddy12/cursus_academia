@@ -1,0 +1,119 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Suivi des rendus : {{ tp.title }} | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-12">
+        <a href="{% url 'assignments:tp_detail' tp.id %}"
+            class="inline-flex items-center text-slate-400 hover:text-primary transition-colors mb-6 font-bold text-sm uppercase tracking-wider">
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Retour au TP
+        </a>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 leading-tight">Suivi des rendus</h1>
+                <p class="text-slate-500 mt-2 font-medium">TP : <span
+                        class="text-slate-900 font-bold">{{ tp.title }}</span> • {{ tp.classroom.name }}</p>
+            </div>
+            <div class="flex items-center gap-4 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
+                <div class="px-6 py-3 text-center border-r border-slate-50">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total</p>
+                    <p class="text-xl font-black text-slate-900">{{ submissions.count }}</p>
+                </div>
+                <div class="px-6 py-3 text-center">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Notation</p>
+                    <p class="text-xl font-black text-primary">{{ tp.max_grade }} pt</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submissions Table -->
+    <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/50 border-b border-slate-100">
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Étudiant
+                        </th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Date de
+                            rendu</th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Fichier
+                        </th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Note</th>
+                        <th
+                            class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right">
+                            Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    {% for submission in submissions %}
+                    <tr class="hover:bg-slate-50/30 transition-colors group">
+                        <td class="px-8 py-6">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center font-black text-sm">
+                                    {{ submission.student.first_name|slice:":1" }}{{ submission.student.last_name|slice:":1" }}
+                                </div>
+                                <div>
+                                    <p class="font-black text-slate-900">{{ submission.student.get_full_name }}</p>
+                                    <p class="text-xs text-slate-400 font-medium">{{ submission.student.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6">
+                            <div class="flex flex-col">
+                                <span
+                                    class="text-sm font-bold text-slate-700">{{ submission.created_at|date:"d M Y" }}</span>
+                                <span class="text-[10px] font-black text-slate-400 uppercase">@
+                                    {{ submission.created_at|date:"H:i" }}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6">
+                            <a href="{% url 'assignments:tp_download' submission.id %}"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-600 rounded-xl text-xs font-black hover:bg-primary/10 hover:text-primary transition-all">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                Télécharger
+                            </a>
+                        </td>
+                        <td class="px-8 py-6">
+                            {% if submission.evaluation %}
+                            <div class="inline-flex flex-col">
+                                <span class="text-sm font-black text-secondary">{{ submission.evaluation.score }} <span
+                                        class="text-xs text-slate-300 font-medium">/ {{ tp.max_grade }}</span></span>
+                                <span
+                                    class="text-[9px] font-black text-emerald-500 uppercase tracking-widest mt-0.5">Noté</span>
+                            </div>
+                            {% else %}
+                            <div
+                                class="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 text-amber-600 rounded-full">
+                                <div class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse"></div>
+                                <span class="text-[10px] font-black uppercase tracking-widest">En attente</span>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                            <a href="{% url 'assignments:tp_grade' submission.id %}"
+                                class="px-6 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black shadow-sm hover:scale-105 active:scale-95 transition-all">
+                                {% if submission.evaluation %}Modifier{% else %}Noter{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-8 py-20 text-center">
+                            <div
+                                class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-200">
+                                <i data-lucide="inbox" class="w-10 h-10"></i>
+                            </div>
+                            <p class="text-slate-400 font-bold">Aucune soumission reçue pour ce TP.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Rejoindre une Classe | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="card form-card">
+        <div class="card-header" style="text-align: center;">
+            <h1 class="card-title">🔑 Rejoindre une classe</h1>
+            <p style="color: var(--muted);">Entrez le code d'invitation fourni par votre professeur</p>
+        </div>
+
+        <form method="post" style="margin-top: 2rem;">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="code" class="form-control" placeholder="Code (ex: ABCD1234)"
+                    style="text-align: center; font-size: 1.5rem; letter-spacing: 4px; text-transform: uppercase;"
+                    required autofocus>
+            </div>
+
+            <div style="display: grid; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-block">Vérifier et Rejoindre</button>
+                <a href="{% url 'core:dashboard' %}" class="btn btn-outline btn-block"
+                    style="justify-content: center;">Retour au tableau de bord</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

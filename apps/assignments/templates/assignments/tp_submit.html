@@ -1,0 +1,43 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Soumettre mon TP | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="card form-card">
+        <div class="card-header">
+            <h1 class="card-title">📤 Soumettre mon travail</h1>
+            <p style="color: var(--muted);">TP : {{ tp.title }}</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="auth-form" style="margin-top: 2rem;">
+            {% csrf_token %}
+
+            <div
+                style="background: var(--primary-lt); padding: 1.5rem; border-radius: var(--radius); margin-bottom: 2rem; border-left: 5px solid var(--primary);">
+                <p style="font-size: 0.9rem; color: var(--primary); font-weight: 600;">⚠️ Rappel Deadline</p>
+                <p style="font-size: 1.1rem; font-weight: 800;">{{ tp.deadline|date:"d F Y @ H:i" }}</p>
+                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem;">Passé ce délai, vous ne pourrez
+                    plus modifier ou envoyer votre fichier.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="file">Sélectionnez votre fichier (PDF, ZIP, DOC... | Max 150 Mo)</label>
+                <input type="file" name="file" id="file" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="comment">Commentaire pour le professeur (Optionnel)</label>
+                <textarea name="comment" id="comment" class="form-control" rows="3"
+                    placeholder="Difficultés rencontrées, remarques..."></textarea>
+            </div>
+
+            <div style="display: grid; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-secondary btn-block">Confirmer l'envoi</button>
+                <a href="{% url 'assignments:tp_detail' tp.id %}" class="btn btn-outline btn-block"
+                    style="justify-content: center;">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

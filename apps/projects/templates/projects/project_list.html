@@ -1,0 +1,155 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Galerie de Projets | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 mb-2 flex items-center gap-3">
+                <i data-lucide="rocket" class="w-9 h-9 text-primary"></i> Galerie des Projets
+            </h1>
+            <p class="text-slate-500 font-medium">Decouvrez et partagez les innovations academiques de la communaute.
+            </p>
+        </div>
+        {% if user.role == "student" %}
+        <a href="{% url 'projects:create' %}"
+            class="flex items-center gap-2 px-6 py-3 bg-secondary text-white font-black rounded-xl shadow-lg shadow-secondary/25 hover:scale-105 transition-all whitespace-nowrap">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i> Publier mon projet
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-10">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div class="md:col-span-2">
+                <label for="q"
+                    class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Recherche</label>
+                <input type="text" name="q" id="q"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                    placeholder="Titre, description, auteur..." value="{{ query }}">
+            </div>
+
+            <!-- CORRECTION ICI : balise <select> complétée avec class et fermant -->
+            <div>
+                <label for="lang"
+                    class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Langage</label>
+                <select name="lang" id="lang"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all">
+                    <option value="">Tous les langages</option>
+                    {% for l in languages %}
+                    <option value="{{ l }}" {% if lang == l %}selected{% endif %}>
+                        {{ l }}{% if l == "Dart" %} / Flutter{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="md:col-span-3 flex gap-3">
+                <button type="submit"
+                    class="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-all flex items-center gap-2">
+                    <i data-lucide="search" class="w-4 h-4"></i> Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for project in projects %}
+        <div
+            class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col group">
+            <div class="h-1.5 bg-primary group-hover:bg-secondary transition-colors"></div>
+            <div class="p-8 flex flex-col flex-1">
+                <!-- Badges -->
+                <div class="flex items-center justify-between mb-5">
+                    <span
+                        class="px-3 py-1 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest rounded-full">{{ project.language|default:"N/A" }}</span>
+                    {% if project.visibility == "private" %}
+                    <span
+                        class="px-3 py-1 bg-amber-50 text-amber-700 text-xs font-black uppercase tracking-widest rounded-full flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Prive
+                    </span>
+                    {% else %}
+                    <span
+                        class="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-widest rounded-full flex items-center gap-1">
+                        <i data-lucide="globe" class="w-3 h-3"></i> Public
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Title & Description -->
+                <h2
+                    class="text-lg font-black text-slate-900 mb-3 group-hover:text-primary transition-colors leading-tight">
+                    {{ project.title }}</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-6 flex-1">{{ project.description|truncatewords:25 }}
+                </p>
+
+                <!-- Author & Likes -->
+                <div class="flex items-center justify-between pt-5 border-t border-slate-50">
+                    <div class="flex items-center gap-2">
+                        <div
+                            class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-xs">
+                            {{ project.author.first_name|slice:":1" }}{{ project.author.last_name|slice:":1" }}
+                        </div>
+                        <span class="text-xs font-bold text-slate-500">{{ project.author.get_full_name }}</span>
+                    </div>
+                    <a href="{% url 'projects:like' project.id %}"
+                        class="flex items-center gap-1.5 text-sm font-bold {% if project.is_liked %}text-secondary{% else %}text-slate-300 hover:text-secondary{% endif %} transition-colors">
+                        <i data-lucide="heart" class="w-4 h-4"></i>
+                        {{ project.likes_count }}
+                    </a>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3 mt-6">
+                    <a href="{% url 'projects:detail' project.id %}"
+                        class="flex-1 text-center py-2.5 border-2 border-primary/20 text-primary font-bold rounded-xl text-sm hover:bg-primary hover:text-white hover:border-primary transition-all">
+                        Voir le projet
+                    </a>
+                    <a href="{% url 'projects:download' project.id %}"
+                        class="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition-all"
+                        title="Telecharger ZIP">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-24 bg-white rounded-3xl border-2 border-dashed border-slate-100 text-center">
+            <div
+                class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mx-auto mb-6">
+                <i data-lucide="folder-open" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Aucun projet trouve</h3>
+            <p class="text-slate-400 text-sm">Essayez d'autres mots-cles ou publiez le premier projet !</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if projects.has_other_pages %}
+    <div class="flex justify-center items-center gap-4 mt-14">
+        {% if projects.has_previous %}
+        <a href="?page={{ projects.previous_page_number }}&q={{ query }}&lang={{ lang }}"
+            class="px-5 py-2.5 border border-slate-200 text-slate-600 font-bold rounded-xl hover:border-primary hover:text-primary transition-all text-sm flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Precedent
+        </a>
+        {% endif %}
+
+        <span class="text-sm font-bold text-slate-500 px-4 py-2 bg-slate-50 rounded-xl">
+            Page {{ projects.number }} / {{ projects.paginator.num_pages }}
+        </span>
+
+        {% if projects.has_next %}
+        <a href="?page={{ projects.next_page_number }}&q={{ query }}&lang={{ lang }}"
+            class="px-5 py-2.5 border border-slate-200 text-slate-600 font-bold rounded-xl hover:border-primary hover:text-primary transition-all text-sm flex items-center gap-2">
+            Suivant <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

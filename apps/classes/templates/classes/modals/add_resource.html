@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter une Ressource | {{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-16">
+    <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+        <h1 class="text-2xl font-black text-slate-900 mb-2 flex items-center gap-2">
+            <i data-lucide="file-plus" class="w-6 h-6 text-emerald-500"></i> Ajouter une Ressource
+        </h1>
+        <p class="text-slate-500 mb-8 text-sm">Module : <span class="font-bold text-slate-700">{{ module.title }}</span>
+        </p>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label for="title" class="block text-sm font-bold text-slate-700 mb-2">Titre de la ressource</label>
+                <input type="text" name="title" id="title" required
+                    class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all"
+                    placeholder="Ex: Supports de cours - Introduction">
+            </div>
+
+            <div>
+                <label for="resource_type" class="block text-sm font-bold text-slate-700 mb-2">Type de ressource</label>
+                <select name="resource_type" id="resource_type" required onchange="toggleInputs(this.value)"
+                    class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+                    <option value="pdf">Document PDF</option>
+                    <option value="video">Lien Vidéo (YouTube, etc.)</option>
+                    <option value="link">Lien externe / Site web</option>
+                    <option value="file">Autre fichier</option>
+                </select>
+            </div>
+
+            <div id="file_input_container">
+                <label for="file" class="block text-sm font-bold text-slate-700 mb-2">Fichier</label>
+                <input type="file" name="file" id="file"
+                    class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all">
+            </div>
+
+            <div id="url_input_container" class="hidden">
+                <label for="url" class="block text-sm font-bold text-slate-700 mb-2">URL / Lien</label>
+                <input type="url" name="url" id="url"
+                    class="w-full px-5 py-4 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-2xl transition-all"
+                    placeholder="https://example.com/...">
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4">
+                <a href="{% url 'classes:detail' module.classroom.pk %}"
+                    class="px-6 py-3 text-slate-500 font-bold">Annuler</a>
+                <button type="submit"
+                    class="px-8 py-3 bg-emerald-500 text-white font-black rounded-xl shadow-lg shadow-emerald-500/25 hover:scale-105 transition-all">
+                    Ajouter la Ressource
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleInputs(type) {
+        const fileContainer = document.getElementById('file_input_container');
+        const urlContainer = document.getElementById('url_input_container');
+
+        if (type === 'pdf' || type === 'file') {
+            fileContainer.classList.remove('hidden');
+            urlContainer.classList.add('hidden');
+        } else {
+            fileContainer.classList.add('hidden');
+            urlContainer.classList.remove('hidden');
+        }
+    }
+</script>
+{% endblock %}

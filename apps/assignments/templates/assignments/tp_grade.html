@@ -1,0 +1,67 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Notation - {{ submission.student.get_full_name }} | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'assignments:tp_submissions' submission.assignment.id %}"
+            style="text-decoration: none; font-size: 0.85rem; font-weight: 700; color: var(--primary);">← RETOUR À LA
+            LISTE</a>
+        <h1 class="dashboard-title">Correction du TP</h1>
+        <p class="dashboard-subtitle">Étudiant : {{ submission.student.get_full_name }} | TP : {{
+            submission.assignment.title }}</p>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr;">
+        <!-- Détails du rendu -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i data-lucide="folder" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Détails de la soumission</h2>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <span style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted);">Dernier fichier
+                    envoyé</span>
+                <a href="{% url 'assignments:tp_download' submission.id %}"
+                    style="font-size: 1.1rem; font-weight: 700; color: var(--primary); text-decoration: none;"><i data-lucide="download" class="w-5 h-5 inline" style="margin-right: 0.3rem;"></i>{{
+                    submission.file.name|slice:"12:" }}</a>
+            </div>
+
+            {% if submission.comment %}
+            <div
+                style="background: var(--bg); padding: 1rem; border-radius: var(--radius-sm); border-left: 3px solid var(--border);">
+                <span
+                    style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 0.5rem;">Commentaire
+                    étudiant :</span>
+                <p style="font-size: 0.9rem; font-style: italic;">"{{ submission.comment }}"</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Formulaire de notation -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i data-lucide="star" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Évaluation</h2>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="score">Note (sur {{ submission.assignment.max_grade }})</label>
+                    <input type="number" name="score" id="score" class="form-control" step="0.25" min="0"
+                        max="{{ submission.assignment.max_grade }}"
+                        value="{{ submission.evaluation.score|stringformat:'.2f'|default:'' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="feedback">Commentaire / Feedback constructif</label>
+                    <textarea name="feedback" id="feedback" class="form-control" rows="5"
+                        placeholder="Points forts, points à améliorer...">{{ submission.evaluation.feedback|default:'' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-secondary btn-block" style="justify-content: center;">Enregistrer
+                    l'évaluation</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

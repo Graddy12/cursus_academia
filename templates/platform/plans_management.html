@@ -1,0 +1,107 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Gestion des plans — CURSUS ACADEMIA Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-2 text-slate-400 text-sm mb-3">
+                <a href="{% url 'platform:dashboard' %}" class="hover:text-white">Dashboard</a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-white">Plans</span>
+            </div>
+            <h1 class="text-2xl font-black">Gestion des plans</h1>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 -mt-4">
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for plan in plans %}
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-6 {% if plan.is_recommended %}ring-2 ring-primary{% endif %}">
+                {% if plan.is_recommended %}
+                <div class="text-center mb-3">
+                    <span class="px-3 py-1 bg-primary text-white rounded-full text-xs font-bold">Recommandé</span>
+                </div>
+                {% endif %}
+                <div class="text-center mb-6">
+                    <h3 class="text-xl font-black">{{ plan.name }}</h3>
+                    <p class="text-slate-500 text-sm mt-1">{{ plan.description }}</p>
+                    <div class="mt-4">
+                        <span class="text-2xl font-black text-emerald-600">Essai 30j</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-sm border-t border-slate-100 pt-4">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Max utilisateurs</span>
+                        <span class="font-semibold">{{ plan.max_users }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Max classes</span>
+                        <span class="font-semibold">{{ plan.max_classes }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Stockage</span>
+                        <span class="font-semibold">{{ plan.max_storage_mb }} MB</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Examens/mois</span>
+                        <span class="font-semibold">{{ plan.max_exams_per_month }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Chat</span>
+                        {% if plan.has_chat %}
+                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>
+                        {% else %}
+                        <i data-lucide="x-circle" class="w-5 h-5 text-slate-300"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Projets</span>
+                        {% if plan.has_projects %}
+                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>
+                        {% else %}
+                        <i data-lucide="x-circle" class="w-5 h-5 text-slate-300"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Analytics avancés</span>
+                        {% if plan.has_advanced_analytics %}
+                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>
+                        {% else %}
+                        <i data-lucide="x-circle" class="w-5 h-5 text-slate-300"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Support prioritaire</span>
+                        {% if plan.has_priority_support %}
+                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>
+                        {% else %}
+                        <i data-lucide="x-circle" class="w-5 h-5 text-slate-300"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">API Access</span>
+                        {% if plan.has_api_access %}
+                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>
+                        {% else %}
+                        <i data-lucide="x-circle" class="w-5 h-5 text-slate-300"></i>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <span class="text-xs text-slate-400">{{ plan.subscription_set.count }} abonnement{{ plan.subscription_set.count|pluralize }}</span>
+                    {% if plan.is_active %}
+                    <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">Actif</span>
+                    {% else %}
+                    <span class="px-2 py-1 bg-slate-100 text-slate-500 rounded-full text-xs font-semibold">Inactif</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

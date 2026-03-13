@@ -1,0 +1,10 @@
+"""
+exams/apps.py — Configuration de l'app exams.
+"""
+from django.apps import AppConfig
+
+
+class ExamsConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'apps.exams'
+    verbose_name = 'Examens'

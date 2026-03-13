@@ -1,0 +1,89 @@
+<nav class="space-y-2">
+    <!-- Accueil -->
+    <a href="{% url 'core:teacher_dashboard' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'teacher_dashboard' %}active{% endif %}">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="font-bold">Accueil</span>
+    </a>
+
+    <!-- Classes -->
+    <a href="{% url 'core:classes_mgt' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'classes_mgt' %}active{% endif %}">
+        <i data-lucide="building-2" class="w-5 h-5"></i>
+        <span class="font-bold">Classes</span>
+    </a>
+
+    <!-- Travaux Pratiques -->
+    <div class="px-6 py-2">
+        <button onclick="toggleMenu(this)" class="w-full flex items-center gap-3 py-3 text-slate-700 hover:text-primary transition font-bold">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+            <span>Travaux Pratiques</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 ml-auto transition-transform" style="transform: rotate(-90deg)"></i>
+        </button>
+        <div class="hidden mt-2 space-y-1 ml-4 border-l-2 border-slate-200">
+            <a href="{% url 'core:tp_mgt' %}"
+                class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+                <i data-lucide="list" class="w-4 h-4"></i> Tous les TP
+            </a>
+            <a href="{% url 'core:submissions_mgt' %}"
+                class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+                <i data-lucide="check-square" class="w-4 h-4"></i> À corriger
+            </a>
+        </div>
+    </div>
+
+    <!-- Examens -->
+    <div class="px-6 py-2">
+        <button onclick="toggleMenu(this)" class="w-full flex items-center gap-3 py-3 text-slate-700 hover:text-primary transition font-bold">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span>Examens</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 ml-auto transition-transform" style="transform: rotate(-90deg)"></i>
+        </button>
+        <div class="hidden mt-2 space-y-1 ml-4 border-l-2 border-slate-200">
+            <a href="{% url 'core:exams_mgt' %}"
+                class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+                <i data-lucide="list" class="w-4 h-4"></i> Mes examens
+            </a>
+            <a href="#"
+                class="flex items-center gap-2 px-4 py-2 text-sm text-slate-600 hover:text-primary hover:bg-primary/5 rounded-lg transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Créer examen
+            </a>
+        </div>
+    </div>
+
+    <!-- Projets Étudiants -->
+    <a href="{% url 'core:projects_mgt' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'projects_mgt' %}active{% endif %}">
+        <i data-lucide="folder-heart" class="w-5 h-5"></i>
+        <span class="font-bold">Projets</span>
+    </a>
+
+    <!-- Communications -->
+    <a href="{% url 'core:chat_list' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'chat_list' %}active{% endif %}">
+        <i data-lucide="message-square" class="w-5 h-5"></i>
+        <span class="font-bold">Messages</span>
+    </a>
+
+    <hr class="my-6 border-slate-200">
+
+    <!-- Aide & Support -->
+    <a href="/admin/" target="_blank" class="sidebar-link">
+        <i data-lucide="copy" class="w-5 h-5"></i>
+        <span class="font-bold">Admin Panel</span>
+    </a>
+
+    <a href="{% url 'core:landing' %}" class="sidebar-link">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        <span class="font-bold">Retour</span>
+    </a>
+</nav>
+
+<script>
+    function toggleMenu(button) {
+        const menu = button.nextElementSibling;
+        const icon = button.querySelector('i:last-child');
+        menu.classList.toggle('hidden');
+        icon.style.transform = menu.classList.contains('hidden') ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+</script>

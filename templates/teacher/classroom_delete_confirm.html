@@ -1,0 +1,141 @@
+﻿{% extends "teacher/base.html" %}
+
+{% block title %}Supprimer une Classe | CURSUS ACADEMIA{% endblock %}
+{% block page_title %}Supprimer une Classe{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Alerte d'Avertissement -->
+    <div class="p-6 bg-red-50 rounded-2xl border-2 border-red-200 mb-8">
+        <div class="flex gap-4">
+            <i data-lucide="alert-triangle" class="w-8 h-8 text-red-600 flex-shrink-0 mt-1"></i>
+            <div>
+                <h2 class="text-xl font-black text-red-900 mb-2">Attention : Action Irréversible</h2>
+                <p class="text-red-700 font-semibold">La suppression de cette classe est définitive et ne peut pas être annulée.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Détails de la Classe -->
+    <div class="card-tp mb-8">
+        <h3 class="text-xl font-black text-slate-900 mb-6">Classe à supprimer</h3>
+
+        <div class="space-y-4 p-6 bg-slate-50 rounded-xl">
+            <div>
+                <p class="text-sm text-slate-500 font-semibold uppercase">Nom de la classe</p>
+                <p class="text-lg font-black text-slate-900">{{ classroom.name }}</p>
+            </div>
+
+            {% if classroom.description %}
+            <div>
+                <p class="text-sm text-slate-500 font-semibold uppercase">Description</p>
+                <p class="text-slate-700">{{ classroom.description }}</p>
+            </div>
+            {% endif %}
+
+            <div class="border-t border-slate-200 pt-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <p class="text-sm text-slate-500 font-semibold uppercase mb-1">Étudiants inscrits</p>
+                        <p class="text-3xl font-black text-slate-900">{{ students_count }}</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <p class="text-sm text-slate-500 font-semibold uppercase mb-1">Travaux pratiques</p>
+                        <p class="text-3xl font-black text-slate-900">{{ assignments_count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conséquences -->
+    <div class="card-tp mb-8">
+        <h3 class="text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
+            <i data-lucide="info" class="w-5 h-5"></i>
+            Conséquences de la suppression
+        </h3>
+
+        <ul class="space-y-3">
+            <li class="flex items-start gap-3 p-3 bg-red-50 rounded-lg">
+                <i data-lucide="x-circle" class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-semibold text-slate-900">Étudiants désinscrits</p>
+                    <p class="text-sm text-slate-600">Les {{ students_count }} étudiant(s) perdront accès à cette classe</p>
+                </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-3 bg-red-50 rounded-lg">
+                <i data-lucide="x-circle" class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-semibold text-slate-900">Travaux supprimés</p>
+                    <p class="text-sm text-slate-600">Les {{ assignments_count }} travaux pratiques seront supprimés</p>
+                </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-3 bg-red-50 rounded-lg">
+                <i data-lucide="x-circle" class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-semibold text-slate-900">Évaluations supprimées</p>
+                    <p class="text-sm text-slate-600">Toutes les évaluations liées à cette classe seront supprimées</p>
+                </div>
+            </li>
+
+            <li class="flex items-start gap-3 p-3 bg-yellow-50 rounded-lg">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-semibold text-slate-900">Irréversible</p>
+                    <p class="text-sm text-slate-600">Aucune sauvegarde n'existe. Cette action ne peut pas être annulée</p>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Formulaire de Confirmation -->
+    <div class="card-tp">
+        <h3 class="text-lg font-black text-slate-900 mb-6">Confirmer la suppression</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <p class="text-slate-600 mb-6">
+                Pour confirmer, cliquez sur le bouton rouge ci-dessous. <strong>Cette action est permanente.</strong>
+            </p>
+
+            <div class="flex gap-3">
+                <button type="submit" class="flex-1 px-6 py-4 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition flex items-center justify-center gap-2">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    Supprimer définitivement
+                </button>
+                <a href="{% url 'core:classes_mgt' %}" class="flex-1 px-6 py-4 bg-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-300 transition text-center flex items-center justify-center gap-2">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    Retour
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Confirmation supplémentaire au clic
+    document.querySelector('button[type="submit"]').addEventListener('click', function(e) {
+        const confirmed = confirm(
+            `Êtes-vous vraiment sûr de vouloir supprimer la classe "${window.classroomName}"?\n\n` +
+            `Cela va:\n` +
+            `• Supprimer ${window.studentsCount} étudiant(s) de cette classe\n` +
+            `• Supprimer ${window.assignmentsCount} travaux pratiques\n` +
+            `• Supprimer tous les rendus et évaluations associés\n\n` +
+            `Cette action est IRRÉVERSIBLE.`
+        );
+
+        if (!confirmed) {
+            e.preventDefault();
+        }
+    });
+</script>
+
+<script>
+    window.classroomName = "{{ classroom.name }}";
+    window.studentsCount = {{ students_count }};
+    window.assignmentsCount = {{ assignments_count }};
+</script>
+{% endblock %}

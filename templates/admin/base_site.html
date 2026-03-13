@@ -1,0 +1,738 @@
+﻿{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | CURSUS ACADEMIA Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+    /* ============================================
+   RESET & BASE
+   ============================================ */
+    :root {
+        --primary: #0047AB;
+        --primary-dark: #003380;
+        --primary-light: #e8efff;
+        --accent: #2563eb;
+        --danger: #e11d48;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --bg: #f8fafc;
+        --bg-card: #ffffff;
+        --border: #e2e8f0;
+        --border-light: #f1f5f9;
+        --text: #0f172a;
+        --muted: #64748b;
+        --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        font-family: var(--font) !important;
+        background: var(--bg) !important;
+        color: var(--text) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 100vh !important;
+    }
+
+    /* ============================================
+   HEADER
+   ============================================ */
+    #header {
+        background: #0f172a !important;
+        padding: 0 3rem !important;
+        height: 72px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        border-bottom: none !important;
+        margin: 0 !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 1000 !important;
+        box-shadow: 0 4px 24px rgba(15, 23, 42, 0.5) !important;
+    }
+
+    #branding {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+    }
+
+    #site-name,
+    #branding h1 {
+        font-family: var(--font) !important;
+        font-size: 1.25rem !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.03em !important;
+        color: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    #user-tools {
+        position: static !important;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 1.5rem !important;
+        font-family: var(--font) !important;
+        font-size: 0.7rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.1em !important;
+        color: #94a3b8 !important;
+    }
+
+    #user-tools a {
+        color: #cbd5e1 !important;
+        text-decoration: none !important;
+        transition: color 0.2s !important;
+        border: none !important;
+        border-bottom: none !important;
+        padding: 0 !important;
+    }
+
+    #user-tools a:hover {
+        color: white !important;
+    }
+
+    /* ============================================
+   BREADCRUMBS
+   ============================================ */
+    .breadcrumbs {
+        background: var(--bg-card) !important;
+        padding: 1rem 3rem !important;
+        border-bottom: 1px solid var(--border-light) !important;
+        font-family: var(--font) !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        color: var(--muted) !important;
+        margin: 0 !important;
+    }
+
+    .breadcrumbs a {
+        color: var(--primary) !important;
+        text-decoration: none !important;
+    }
+
+    /* ============================================
+   MAIN LAYOUT OVERRIDE
+   ============================================ */
+    #container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+    }
+
+    #main {
+        display: block !important;
+        padding: 2.5rem 3rem !important;
+        max-width: 1600px !important;
+        margin: 0 auto !important;
+        float: none !important;
+        width: 100% !important;
+    }
+
+    /* Hide Django's default page heading to avoid duplication */
+    #main>h1:first-of-type {
+        display: none !important;
+    }
+
+    /* ============================================
+   CONTENT INNER
+   ============================================ */
+    #content {
+        width: 100% !important;
+        float: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        min-width: 0 !important;
+    }
+
+    #content-main {
+        width: 100% !important;
+        float: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+    }
+
+    /* ============================================
+   MODULES (Django Cards)
+   ============================================ */
+    .module {
+        background: var(--bg-card) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 1.5rem !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+        overflow: hidden !important;
+        margin-bottom: 2rem !important;
+        padding: 0 !important;
+    }
+
+    .module caption,
+    .module h2 {
+        background: #f8fafc !important;
+        color: var(--text) !important;
+        font-family: var(--font) !important;
+        font-weight: 800 !important;
+        font-size: 0.75rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.15em !important;
+        padding: 1.25rem 2rem !important;
+        border-bottom: 1px solid var(--border-light) !important;
+        text-align: left !important;
+    }
+
+    /* ============================================
+   TABLES
+   ============================================ */
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-family: var(--font) !important;
+    }
+
+    thead th {
+        background: #f8fafc !important;
+        color: var(--muted) !important;
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.15em !important;
+        padding: 1.25rem 1.5rem !important;
+        border-bottom: 2px solid var(--border-light) !important;
+        white-space: nowrap !important;
+    }
+
+    tbody tr {
+        border-bottom: 1px solid var(--border-light) !important;
+        transition: background 0.15s !important;
+    }
+
+    tbody tr:hover {
+        background: #fafbfd !important;
+    }
+
+    tbody tr:last-child {
+        border-bottom: none !important;
+    }
+
+    tbody td,
+    tbody th {
+        padding: 1rem 1.5rem !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        color: var(--text) !important;
+        vertical-align: middle !important;
+    }
+
+    td.action-checkbox,
+    th.action-checkbox-column {
+        width: 48px !important;
+        text-align: center !important;
+    }
+
+    /* ============================================
+   FORMS (Add/Change)
+   ============================================ */
+    fieldset {
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    fieldset.module {
+        padding: 2rem !important;
+    }
+
+    fieldset legend {
+        font-weight: 800 !important;
+        font-size: 0.75rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.1em !important;
+        color: var(--muted) !important;
+        padding: 0 !important;
+        margin-bottom: 1.5rem !important;
+    }
+
+    .form-row {
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 1.25rem 0 !important;
+        border-bottom: 1px solid var(--border-light) !important;
+        border-top: none !important;
+        margin: 0 !important;
+        clear: both !important;
+    }
+
+    .form-row:last-child {
+        border-bottom: none !important;
+    }
+
+    .form-row label {
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.1em !important;
+        color: var(--muted) !important;
+        margin-bottom: 0.75rem !important;
+        float: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        display: block !important;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="password"],
+    .form-row input[type="email"],
+    .form-row input[type="url"],
+    .form-row input[type="number"],
+    .form-row input[type="date"],
+    .form-row textarea,
+    .form-row select {
+        width: 100% !important;
+        max-width: 600px !important;
+        padding: 0.875rem 1.25rem !important;
+        border-radius: 1rem !important;
+        border: 1px solid var(--border) !important;
+        background: #f8fafc !important;
+        font-family: var(--font) !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        color: var(--text) !important;
+        transition: all 0.2s !important;
+        outline: none !important;
+    }
+
+    .form-row input:focus,
+    .form-row textarea:focus,
+    .form-row select:focus {
+        border-color: var(--primary) !important;
+        background: white !important;
+        box-shadow: 0 0 0 4px rgba(0, 71, 171, 0.08) !important;
+    }
+
+    .form-row .help {
+        font-size: 0.7rem !important;
+        color: var(--muted) !important;
+        margin-top: 0.5rem !important;
+        font-style: italic !important;
+    }
+
+    .form-row .errorlist {
+        list-style: none !important;
+        margin: 0.5rem 0 0 0 !important;
+        padding: 0 !important;
+    }
+
+    .form-row .errorlist li {
+        color: var(--danger) !important;
+        font-size: 0.7rem !important;
+        font-weight: 700 !important;
+    }
+
+    /* ============================================
+   SUBMIT ROW
+   ============================================ */
+    .submit-row {
+        background: #0f172a !important;
+        padding: 1.5rem 2.5rem !important;
+        border-radius: 1.5rem !important;
+        margin-top: 2.5rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 1rem !important;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2) !important;
+        overflow: hidden !important;
+        clear: both !important;
+        float: none !important;
+    }
+
+    .submit-row input[type="submit"],
+    .submit-row button {
+        padding: 0.875rem 2rem !important;
+        border-radius: 1rem !important;
+        font-family: var(--font) !important;
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.1em !important;
+        border: none !important;
+        cursor: pointer !important;
+        transition: all 0.2s !important;
+        line-height: 1 !important;
+        height: auto !important;
+    }
+
+    .submit-row input.default {
+        background: var(--primary) !important;
+        color: white !important;
+    }
+
+    .submit-row input.default:hover {
+        background: var(--primary-dark) !important;
+        transform: scale(1.03) !important;
+    }
+
+    .submit-row a.deletelink,
+    .submit-row input[name="_delete"] {
+        background: rgba(225, 29, 72, 0.15) !important;
+        color: #fda4af !important;
+        padding: 0.875rem 2rem !important;
+        border-radius: 1rem !important;
+        font-weight: 800 !important;
+        font-size: 0.7rem !important;
+        text-transform: uppercase !important;
+        text-decoration: none !important;
+    }
+
+    .submit-row a.closelink {
+        color: #94a3b8 !important;
+        font-weight: 700 !important;
+        font-size: 0.7rem !important;
+        text-transform: uppercase !important;
+        text-decoration: none !important;
+    }
+
+    /* ============================================
+   OBJECT TOOLS (Add button top right)
+   ============================================ */
+    .object-tools {
+        float: none !important;
+        margin: 0 0 2rem 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 0.75rem !important;
+        list-style: none !important;
+    }
+
+    .object-tools a,
+    .object-tools a.addlink,
+    .object-tools a.object-history {
+        background: var(--primary) !important;
+        color: white !important;
+        padding: 0.75rem 1.75rem !important;
+        border-radius: 1rem !important;
+        font-family: var(--font) !important;
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        text-decoration: none !important;
+        transition: all 0.2s !important;
+        border: none !important;
+    }
+
+    .object-tools a:hover {
+        transform: scale(1.03) !important;
+        background: var(--primary-dark) !important;
+    }
+
+    .object-tools a.object-history {
+        background: white !important;
+        color: var(--muted) !important;
+        border: 1px solid var(--border) !important;
+    }
+
+    .object-tools a.object-history:hover {
+        background: var(--bg) !important;
+    }
+
+    /* ============================================
+   CHANGELIST TOOLBAR & FILTERS
+   ============================================ */
+    #toolbar {
+        background: #f8fafc !important;
+        padding: 1.5rem 2rem !important;
+        border-bottom: 1px solid var(--border-light) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        flex-wrap: wrap !important;
+    }
+
+    #searchbar {
+        padding: 0.75rem 1.5rem !important;
+        border-radius: 1rem !important;
+        border: 1px solid var(--border) !important;
+        background: white !important;
+        font-family: var(--font) !important;
+        font-size: 0.875rem !important;
+        font-weight: 600 !important;
+        width: 280px !important;
+        outline: none !important;
+        transition: all 0.2s !important;
+    }
+
+    #searchbar:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 4px rgba(0, 71, 171, 0.08) !important;
+    }
+
+    #toolbar input[type="submit"] {
+        padding: 0.75rem 1.5rem !important;
+        border-radius: 1rem !important;
+        background: var(--primary) !important;
+        color: white !important;
+        font-family: var(--font) !important;
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        border: none !important;
+        cursor: pointer !important;
+    }
+
+    #changelist-filter {
+        float: none !important;
+        position: static !important;
+        background: var(--bg-card) !important;
+        width: 240px !important;
+        min-width: 240px !important;
+        padding: 1.5rem !important;
+        border-left: 1px solid var(--border-light) !important;
+        border-radius: 0 1.5rem 1.5rem 0 !important;
+        margin-top: 0 !important;
+    }
+
+    #changelist-filter h2 {
+        font-size: 0.65rem !important;
+        font-weight: 900 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.2em !important;
+        color: var(--muted) !important;
+        padding: 0.5rem 0.75rem !important;
+        margin-bottom: 0.75rem !important;
+        border-bottom: 1px solid var(--border-light) !important;
+        background: transparent !important;
+    }
+
+    #changelist-filter h3 {
+        font-size: 0.65rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        color: var(--muted) !important;
+        margin: 1.5rem 0 0.5rem 0 !important;
+        padding: 0 0.5rem !important;
+    }
+
+    #changelist-filter ul {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #changelist-filter li {
+        list-style: none !important;
+    }
+
+    #changelist-filter li a {
+        display: block !important;
+        padding: 0.5rem 0.75rem !important;
+        border-radius: 0.75rem !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        text-decoration: none !important;
+        transition: all 0.15s !important;
+    }
+
+    #changelist-filter li.selected a,
+    #changelist-filter li a:hover {
+        background: var(--primary-light) !important;
+        color: var(--primary) !important;
+    }
+
+    /* ============================================
+   PAGINATION
+   ============================================ */
+    .paginator {
+        background: var(--bg) !important;
+        padding: 1.25rem 2rem !important;
+        border-top: 1px solid var(--border-light) !important;
+        font-family: var(--font) !important;
+        font-size: 0.7rem !important;
+        font-weight: 700 !important;
+        color: var(--muted) !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+    }
+
+    .paginator a,
+    .paginator .this-page {
+        padding: 0.5rem 0.875rem !important;
+        border-radius: 0.625rem !important;
+        text-decoration: none !important;
+        font-weight: 700 !important;
+    }
+
+    .paginator a {
+        color: var(--primary) !important;
+        background: var(--primary-light) !important;
+    }
+
+    .paginator .this-page {
+        background: var(--primary) !important;
+        color: white !important;
+    }
+
+    /* ============================================
+   BADGES / LINKS
+   ============================================ */
+    .addlink,
+    .changelink,
+    .viewlink,
+    .deletelink {
+        font-family: var(--font) !important;
+        font-weight: 700 !important;
+        font-size: 0.75rem !important;
+        text-decoration: none !important;
+        padding: 0.35rem 0.75rem !important;
+        border-radius: 0.5rem !important;
+        display: inline-block !important;
+    }
+
+    .addlink {
+        color: var(--success) !important;
+        background: rgba(16, 185, 129, 0.08) !important;
+    }
+
+    .changelink {
+        color: var(--primary) !important;
+        background: var(--primary-light) !important;
+    }
+
+    .deletelink {
+        color: var(--danger) !important;
+        background: rgba(225, 29, 72, 0.08) !important;
+    }
+
+    /* ============================================
+   MESSAGES / ALERTS
+   ============================================ */
+    .messagelist {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 1rem 3rem !important;
+        background: transparent !important;
+    }
+
+    .messagelist li {
+        padding: 1rem 1.5rem !important;
+        border-radius: 1rem !important;
+        font-size: 0.875rem !important;
+        font-weight: 600 !important;
+        margin-bottom: 0.75rem !important;
+    }
+
+    .messagelist .success {
+        background: rgba(16, 185, 129, 0.1) !important;
+        color: #065f46 !important;
+        border: 1px solid rgba(16, 185, 129, 0.2) !important;
+    }
+
+    .messagelist .warning {
+        background: rgba(245, 158, 11, 0.1) !important;
+        color: #92400e !important;
+        border: 1px solid rgba(245, 158, 11, 0.2) !important;
+    }
+
+    .messagelist .error {
+        background: rgba(225, 29, 72, 0.1) !important;
+        color: #9f1239 !important;
+        border: 1px solid rgba(225, 29, 72, 0.2) !important;
+    }
+
+    /* ============================================
+   FOOTER
+   ============================================ */
+    #footer {
+        text-align: center !important;
+        padding: 3rem !important;
+    }
+
+    /* ============================================
+   CONTENT RELATED (sidebar actions)
+   ============================================ */
+    #content-related {
+        float: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+    }
+
+    /* ============================================
+   SELECTOR WIDGET
+   ============================================ */
+    .selector {
+        float: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="branding" style="display:flex; align-items:center; gap:0.75rem;">
+    <img src="{% static 'images/logo.png' %}" alt="CURSUS ACADEMIA" style="width:52px;height:52px;border-radius:12px;object-fit:cover;">
+    <div>
+        <h1 id="site-name" style="font-size:1.1rem;font-weight:800;letter-spacing:-0.03em;color:white;margin:0;">
+            CURSUS ACADEMIA <span style="opacity:0.4;font-weight:600;">ADMIN</span>
+        </h1>
+    </div>
+</div>
+{% endblock %}
+
+{% block userlinks %}
+{% if user.is_active and user.is_staff %}
+<div style="display:flex;align-items:center;gap:1.5rem;">
+    <div style="display:flex;align-items:center;gap:0.5rem;color:#94a3b8;">
+        <span
+            style="width:7px;height:7px;background:#10b981;border-radius:50%;display:inline-block;box-shadow:0 0 8px #10b981;"></span>
+        <span>{{ user.first_name }}</span>
+    </div>
+    <a href="{% url 'core:landing' %}" style="color:#cbd5e1;text-decoration:none;font-weight:600;">↗ Site</a>
+    <a href="{% url 'admin:password_change' %}" style="color:#cbd5e1;text-decoration:none;font-weight:600;">Profil</a>
+    <form action="{% url 'admin:logout' %}" method="post" style="display:inline;margin:0;">
+        {% csrf_token %}
+        <button type="submit"
+            style="background:rgba(239,68,68,0.15);color:#fca5a5;padding:0.5rem 1.25rem;border-radius:0.75rem;font-family:inherit;font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border:none;cursor:pointer;">Quitter</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+<div id="footer">
+    <p style="font-size:0.65rem;font-weight:800;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.3em;margin:0;">
+        CURSUS ACADEMIA Expert System &mdash; {% now "Y" %}
+    </p>
+</div>
+<script>
+    if (window.lucide) lucide.createIcons();
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.lucide) lucide.createIcons();
+    });
+</script>
+{% endblock %}

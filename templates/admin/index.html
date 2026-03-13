@@ -1,0 +1,438 @@
+﻿{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+<div style="max-width:1400px;padding:0;">
+
+    <!-- Hero -->
+    <div style="margin-bottom:2rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+            <span style="background:#eff6ff;color:#1d4ed8;font-size:0.6rem;font-weight:900;text-transform:uppercase;letter-spacing:0.15em;padding:0.35rem 0.875rem;border-radius:999px;border:1px solid #dbeafe;">Super Admin</span>
+            {% if stats.maintenance_mode %}
+            <span style="background:#fef2f2;color:#dc2626;font-size:0.6rem;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;padding:0.35rem 0.875rem;border-radius:999px;border:1px solid #fecaca;">&#9888; MODE MAINTENANCE ACTIF</span>
+            {% endif %}
+            <span style="color:#e2e8f0;">&middot;</span>
+            <span style="color:#94a3b8;font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">{% now "d F Y - H:i" %}</span>
+        </div>
+        <h1 style="font-size:2.25rem;font-weight:800;color:#0f172a;letter-spacing:-0.04em;line-height:1;margin:0 0 0.5rem 0;">
+            Bienvenue, <span style="color:#2563eb;">{{ user.first_name|default:user.username }}.</span>
+        </h1>
+        <p style="font-size:0.9rem;color:#64748b;font-weight:500;margin:0;">
+            Gestion compl&egrave;te de la plateforme CURSUS ACADEMIA &mdash; Utilisateurs, donn&eacute;es, syst&egrave;me.
+        </p>
+    </div>
+
+    <!-- KPI ROW 1 - UTILISATEURS & ORGANISATIONS -->
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:0.875rem;margin-bottom:1.25rem;">
+        <!-- Total Users -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="users" style="width:14px;height:14px;color:#2563eb;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Utilisateurs</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.total_users }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.active_users }} actifs &middot; {{ stats.inactive_users }} inactifs</p>
+        </div>
+        <!-- Etudiants -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="graduation-cap" style="width:14px;height:14px;color:#059669;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">&Eacute;tudiants</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.students }}</p>
+            <p style="font-size:0.6rem;color:#10b981;margin:0.35rem 0 0 0;font-weight:700;">+{{ stats.new_users_7d }} cette semaine</p>
+        </div>
+        <!-- Enseignants -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#fefce8;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="briefcase" style="width:14px;height:14px;color:#d97706;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Enseignants</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.teachers }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.admins }} admin(s)</p>
+        </div>
+        <!-- Organisations -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="building-2" style="width:14px;height:14px;color:#7c3aed;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Organisations</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.total_orgs }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.verified_orgs }} v&eacute;rifi&eacute;es</p>
+        </div>
+        <!-- Abonnements -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#fdf4ff;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="credit-card" style="width:14px;height:14px;color:#c026d3;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Abonnements</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.total_subscriptions }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.active_subs }} actifs &middot; {{ stats.trial_subs }} essais</p>
+        </div>
+        <!-- Nouveaux 30j -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="trending-up" style="width:14px;height:14px;color:#16a34a;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Nouveaux (30j)</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.new_users_30d }}</p>
+            <p style="font-size:0.6rem;color:#10b981;margin:0.35rem 0 0 0;font-weight:700;">inscriptions r&eacute;centes</p>
+        </div>
+    </div>
+
+    <!-- KPI ROW 2 - ACADEMIQUE & CONTENU -->
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:0.875rem;margin-bottom:2rem;">
+        <!-- Classes -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="book-open" style="width:14px;height:14px;color:#0369a1;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Classes</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.total_classes }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.classes }} actives</p>
+        </div>
+        <!-- Examens -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#fefce8;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="file-text" style="width:14px;height:14px;color:#d97706;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Examens</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.exams }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.exams_published }} publi&eacute;s &middot; moy. {{ stats.avg_exam_score }}%</p>
+        </div>
+        <!-- TP / Devoirs -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="clipboard-list" style="width:14px;height:14px;color:#7c3aed;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">TP / Devoirs</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.assignments }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.submissions }} rendus &middot; {{ stats.graded }} not&eacute;s</p>
+        </div>
+        <!-- Projets -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#fff1f2;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="folder-git-2" style="width:14px;height:14px;color:#e11d48;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Projets</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.projects }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.public_projects }} publics</p>
+        </div>
+        <!-- Academique -->
+        <div style="background:white;border-radius:1.25rem;border:1px solid #e2e8f0;padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:#fff7ed;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="landmark" style="width:14px;height:14px;color:#ea580c;"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">Acad&eacute;mique</p>
+            <p style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0;line-height:1;">{{ stats.departments }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">{{ stats.subjects }} UE &middot; {{ stats.enrollments }} inscriptions</p>
+        </div>
+        <!-- Corrections en attente -->
+        <div style="background:{% if stats.pending_grading > 0 %}#fffbeb{% else %}white{% endif %};border-radius:1.25rem;border:1px solid {% if stats.pending_grading > 0 %}#fde68a{% else %}#e2e8f0{% endif %};padding:1.25rem;position:relative;overflow:hidden;">
+            <div style="position:absolute;right:0.875rem;top:0.875rem;width:32px;height:32px;border-radius:8px;background:{% if stats.pending_grading > 0 %}#fef3c7{% else %}#f1f5f9{% endif %};display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="alert-circle" style="width:14px;height:14px;color:{% if stats.pending_grading > 0 %}#d97706{% else %}#94a3b8{% endif %};"></i>
+            </div>
+            <p style="font-size:0.55rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 0.35rem 0;">&Agrave; corriger</p>
+            <p style="font-size:1.75rem;font-weight:800;color:{% if stats.pending_grading > 0 %}#d97706{% else %}#0f172a{% endif %};margin:0;line-height:1;">{{ stats.pending_grading }}</p>
+            <p style="font-size:0.6rem;color:#64748b;margin:0.35rem 0 0 0;font-weight:600;">rendus en attente</p>
+        </div>
+    </div>
+
+    <!-- MAIN GRID: CONTENT + SIDEBAR -->
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem;align-items:start;">
+
+        <!-- LEFT COLUMN -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+            <!-- Derniers Utilisateurs Inscrits -->
+            <div style="background:white;border-radius:1.5rem;border:1px solid #e2e8f0;overflow:hidden;">
+                <div style="padding:1.125rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <i data-lucide="user-plus" style="width:14px;height:14px;color:#2563eb;"></i>
+                        <h3 style="font-size:0.65rem;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:0.12em;margin:0;">Derniers utilisateurs inscrits</h3>
+                    </div>
+                    <a href="{% url 'admin:users_customuser_changelist' %}" style="font-size:0.6rem;font-weight:800;color:#2563eb;text-decoration:none;text-transform:uppercase;letter-spacing:0.08em;">Voir tout &rarr;</a>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="border-bottom:1px solid #f1f5f9;">
+                                <th style="font-size:0.55rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;padding:0.75rem 1rem;text-align:left;">Utilisateur</th>
+                                <th style="font-size:0.55rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;padding:0.75rem 0.5rem;text-align:left;">Email</th>
+                                <th style="font-size:0.55rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;padding:0.75rem 0.5rem;text-align:center;">R&ocirc;le</th>
+                                <th style="font-size:0.55rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;padding:0.75rem 1rem;text-align:center;">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in stats.recent_users %}
+                            <tr style="border-bottom:1px solid #f8fafc;transition:background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+                                <td style="padding:0.65rem 1rem;">
+                                    <a href="{% url 'admin:users_customuser_change' u.pk %}" style="text-decoration:none;display:flex;align-items:center;gap:0.5rem;">
+                                        <div style="width:28px;height:28px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:800;color:#2563eb;flex-shrink:0;">
+                                            {{ u.first_name|slice:":1" }}{{ u.last_name|slice:":1" }}
+                                        </div>
+                                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">{{ u.get_full_name|default:u.username }}</span>
+                                    </a>
+                                </td>
+                                <td style="padding:0.65rem 0.5rem;font-size:0.7rem;color:#64748b;font-weight:500;">{{ u.email }}</td>
+                                <td style="padding:0.65rem 0.5rem;text-align:center;">
+                                    <span style="font-size:0.55rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;padding:0.2rem 0.6rem;border-radius:6px;
+                                        {% if u.role == 'student' %}background:#ecfdf5;color:#059669;
+                                        {% elif u.role == 'teacher' %}background:#eff6ff;color:#2563eb;
+                                        {% else %}background:#fef2f2;color:#dc2626;{% endif %}">{{ u.get_role_display }}</span>
+                                </td>
+                                <td style="padding:0.65rem 1rem;text-align:center;">
+                                    {% if u.is_active %}
+                                    <span style="width:8px;height:8px;background:#10b981;border-radius:50%;display:inline-block;box-shadow:0 0 6px #10b981;"></span>
+                                    {% else %}
+                                    <span style="width:8px;height:8px;background:#ef4444;border-radius:50%;display:inline-block;"></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" style="padding:2rem;text-align:center;color:#94a3b8;font-size:0.8rem;font-style:italic;">Aucun utilisateur.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- App Cards Grid -->
+            {% if app_list %}
+            <div>
+                <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;">
+                    <i data-lucide="grid-3x3" style="width:14px;height:14px;color:#94a3b8;"></i>
+                    <h3 style="font-size:0.65rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin:0;">Gestion par module</h3>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    {% for app in app_list %}
+                    <div style="background:white;border-radius:1.5rem;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);transition:all 0.3s ease;"
+                        onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 24px rgba(0,0,0,0.06)';this.style.borderColor='#93c5fd';"
+                        onmouseout="this.style.transform='';this.style.boxShadow='0 1px 3px rgba(0,0,0,0.03)';this.style.borderColor='#e2e8f0';">
+                        <div style="padding:1rem 1.25rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:#fafbfd;">
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <div style="width:28px;height:28px;border-radius:7px;background:white;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;">
+                                    <i data-lucide="package" style="width:12px;height:12px;color:#94a3b8;"></i>
+                                </div>
+                                <h2 style="font-size:0.6rem;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:0.12em;margin:0;">{{ app.name }}</h2>
+                            </div>
+                            <span style="background:#f1f5f9;color:#94a3b8;padding:2px 7px;border-radius:5px;font-size:0.55rem;font-weight:800;">{{ app.models|length }}</span>
+                        </div>
+                        <div style="padding:0.375rem;">
+                            {% for model in app.models %}
+                            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.75rem;border-radius:0.65rem;transition:background 0.15s;"
+                                onmouseover="this.style.background='#f8fafc';this.querySelector('.row-actions').style.opacity='1';this.querySelector('.row-actions').style.transform='translateX(0)';"
+                                onmouseout="this.style.background='';this.querySelector('.row-actions').style.opacity='0';this.querySelector('.row-actions').style.transform='translateX(6px)';">
+                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                    <div style="width:4px;height:4px;border-radius:50%;background:#cbd5e1;flex-shrink:0;"></div>
+                                    {% if model.admin_url %}
+                                    <a href="{{ model.admin_url }}" style="font-size:0.775rem;font-weight:600;color:#475569;text-decoration:none;">{{ model.name }}</a>
+                                    {% else %}
+                                    <span style="font-size:0.775rem;font-weight:600;color:#475569;">{{ model.name }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="row-actions" style="display:flex;gap:0.3rem;opacity:0;transform:translateX(6px);transition:all 0.2s;">
+                                    {% if model.add_url %}
+                                    <a href="{{ model.add_url }}" title="Ajouter" style="width:26px;height:26px;background:#ecfdf5;border-radius:6px;display:flex;align-items:center;justify-content:center;text-decoration:none;">
+                                        <i data-lucide="plus" style="width:11px;height:11px;color:#10b981;"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% if model.admin_url %}
+                                    <a href="{{ model.admin_url }}" title="G&eacute;rer" style="width:26px;height:26px;background:#eff6ff;border-radius:6px;display:flex;align-items:center;justify-content:center;text-decoration:none;">
+                                        <i data-lucide="settings" style="width:11px;height:11px;color:#2563eb;"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;position:sticky;top:90px;">
+
+            <!-- Quick Actions -->
+            <div style="background:white;border-radius:1.5rem;border:1px solid #e2e8f0;padding:1.25rem;">
+                <h3 style="font-size:0.6rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin:0 0 0.875rem 0;">Actions Rapides</h3>
+                <div style="display:flex;flex-direction:column;gap:0.4rem;">
+                    <a href="{% url 'admin:users_customuser_add' %}" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-radius:0.875rem;background:#f8fafc;text-decoration:none;transition:background 0.15s;"
+                        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#f8fafc';">
+                        <div style="width:28px;height:28px;border-radius:7px;background:#ecfdf5;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="user-plus" style="width:12px;height:12px;color:#059669;"></i>
+                        </div>
+                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">Nouvel utilisateur</span>
+                    </a>
+                    <a href="{% url 'admin:classes_classroom_add' %}" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-radius:0.875rem;background:#f8fafc;text-decoration:none;transition:background 0.15s;"
+                        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#f8fafc';">
+                        <div style="width:28px;height:28px;border-radius:7px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="book-plus" style="width:12px;height:12px;color:#0369a1;"></i>
+                        </div>
+                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">Nouvelle classe</span>
+                    </a>
+                    <a href="{% url 'admin:exams_exam_add' %}" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-radius:0.875rem;background:#f8fafc;text-decoration:none;transition:background 0.15s;"
+                        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#f8fafc';">
+                        <div style="width:28px;height:28px;border-radius:7px;background:#fefce8;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="file-plus-2" style="width:12px;height:12px;color:#d97706;"></i>
+                        </div>
+                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">Nouvel examen</span>
+                    </a>
+                    <a href="{% url 'admin:tenants_organization_add' %}" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-radius:0.875rem;background:#f8fafc;text-decoration:none;transition:background 0.15s;"
+                        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#f8fafc';">
+                        <div style="width:28px;height:28px;border-radius:7px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="building-2" style="width:12px;height:12px;color:#7c3aed;"></i>
+                        </div>
+                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">Nouvelle organisation</span>
+                    </a>
+                    <a href="{% url 'admin:core_systemannouncement_add' %}" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-radius:0.875rem;background:#f8fafc;text-decoration:none;transition:background 0.15s;"
+                        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#f8fafc';">
+                        <div style="width:28px;height:28px;border-radius:7px;background:#fff1f2;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="megaphone" style="width:12px;height:12px;color:#e11d48;"></i>
+                        </div>
+                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">Annonce syst&egrave;me</span>
+                    </a>
+                    <a href="{% url 'admin:tenants_plan_add' %}" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 0.875rem;border-radius:0.875rem;background:#f8fafc;text-decoration:none;transition:background 0.15s;"
+                        onmouseover="this.style.background='#eff6ff';" onmouseout="this.style.background='#f8fafc';">
+                        <div style="width:28px;height:28px;border-radius:7px;background:#fdf4ff;display:flex;align-items:center;justify-content:center;">
+                            <i data-lucide="crown" style="width:12px;height:12px;color:#c026d3;"></i>
+                        </div>
+                        <span style="font-size:0.75rem;font-weight:700;color:#0f172a;">Nouveau plan SaaS</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Monitoring Systeme -->
+            <div style="background:white;border-radius:1.5rem;border:1px solid #e2e8f0;padding:1.25rem;">
+                <h3 style="font-size:0.6rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin:0 0 0.875rem 0;">Monitoring Syst&egrave;me</h3>
+                <div style="display:flex;flex-direction:column;gap:0.625rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:#f8fafc;border-radius:0.75rem;">
+                        <span style="font-size:0.7rem;font-weight:600;color:#475569;">Mode maintenance</span>
+                        {% if stats.maintenance_mode %}
+                        <span style="font-size:0.55rem;font-weight:800;color:#dc2626;background:#fef2f2;padding:0.2rem 0.6rem;border-radius:6px;text-transform:uppercase;">Actif</span>
+                        {% else %}
+                        <span style="font-size:0.55rem;font-weight:800;color:#059669;background:#ecfdf5;padding:0.2rem 0.6rem;border-radius:6px;text-transform:uppercase;">D&eacute;sactiv&eacute;</span>
+                        {% endif %}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:#f8fafc;border-radius:0.75rem;">
+                        <span style="font-size:0.7rem;font-weight:600;color:#475569;">Annonces actives</span>
+                        <span style="font-size:0.75rem;font-weight:800;color:#0f172a;">{{ stats.active_announcements }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:#f8fafc;border-radius:0.75rem;">
+                        <span style="font-size:0.7rem;font-weight:600;color:#475569;">Messages non lus</span>
+                        <span style="font-size:0.75rem;font-weight:800;color:{% if stats.unread_messages > 0 %}#d97706{% else %}#0f172a{% endif %};">{{ stats.unread_messages }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:#f8fafc;border-radius:0.75rem;">
+                        <span style="font-size:0.7rem;font-weight:600;color:#475569;">Logs d'audit</span>
+                        <span style="font-size:0.75rem;font-weight:800;color:#0f172a;">{{ stats.audit_logs }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:#f8fafc;border-radius:0.75rem;">
+                        <span style="font-size:0.7rem;font-weight:600;color:#475569;">Plans SaaS</span>
+                        <span style="font-size:0.75rem;font-weight:800;color:#0f172a;">{{ stats.total_plans }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:#f8fafc;border-radius:0.75rem;">
+                        <span style="font-size:0.7rem;font-weight:600;color:#475569;">Tentatives d'examen</span>
+                        <span style="font-size:0.75rem;font-weight:800;color:#0f172a;">{{ stats.total_attempts }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div style="background:white;border-radius:1.5rem;border:1px solid #e2e8f0;overflow:hidden;">
+                <div style="padding:1rem 1.25rem;border-bottom:1px solid #f1f5f9;">
+                    <h3 style="font-size:0.6rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin:0;">Activit&eacute; R&eacute;cente</h3>
+                </div>
+                <div style="padding:0.375rem;">
+                    {% load log %}
+                    {% get_admin_log 10 as admin_log for_user user %}
+                    {% if not admin_log %}
+                    <p style="padding:2rem;text-align:center;color:#94a3b8;font-size:0.75rem;font-style:italic;">Aucune activit&eacute;.</p>
+                    {% else %}
+                    {% for entry in admin_log %}
+                    <div style="display:flex;align-items:flex-start;gap:0.625rem;padding:0.575rem 0.875rem;border-radius:0.65rem;transition:background 0.15s;"
+                        onmouseover="this.style.background='#f8fafc';" onmouseout="this.style.background='';">
+                        <div style="width:26px;height:26px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+                            {% if entry.is_addition %}background:#ecfdf5;{% elif entry.is_change %}background:#eff6ff;{% else %}background:#fff1f2;{% endif %}">
+                            <i data-lucide="{% if entry.is_addition %}plus{% elif entry.is_change %}pencil{% else %}trash-2{% endif %}"
+                                style="width:11px;height:11px;{% if entry.is_addition %}color:#10b981;{% elif entry.is_change %}color:#2563eb;{% else %}color:#e11d48;{% endif %}"></i>
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <p style="font-size:0.7rem;font-weight:700;color:#0f172a;margin:0 0 0.1rem 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                {% if entry.get_admin_url %}
+                                <a href="{{ entry.get_admin_url }}" style="color:#0f172a;text-decoration:none;">{{ entry.object_repr }}</a>
+                                {% else %}
+                                {{ entry.object_repr }}
+                                {% endif %}
+                            </p>
+                            <p style="font-size:0.55rem;color:#94a3b8;font-weight:600;margin:0;">
+                                {{ entry.content_type }} &middot; {{ entry.action_time|timesince }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Logs Audit -->
+            {% if stats.recent_logs %}
+            <div style="background:white;border-radius:1.5rem;border:1px solid #e2e8f0;overflow:hidden;">
+                <div style="padding:1rem 1.25rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <i data-lucide="shield" style="width:12px;height:12px;color:#dc2626;"></i>
+                        <h3 style="font-size:0.6rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin:0;">Audit S&eacute;curit&eacute;</h3>
+                    </div>
+                    <a href="{% url 'admin:core_admin_auditlog_changelist' %}" style="font-size:0.55rem;font-weight:800;color:#2563eb;text-decoration:none;text-transform:uppercase;">Tout &rarr;</a>
+                </div>
+                <div style="padding:0.375rem;">
+                    {% for log in stats.recent_logs %}
+                    <div style="display:flex;align-items:flex-start;gap:0.625rem;padding:0.5rem 0.875rem;border-radius:0.65rem;">
+                        <div style="width:26px;height:26px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fef2f2;">
+                            <i data-lucide="shield-alert" style="width:11px;height:11px;color:#dc2626;"></i>
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <p style="font-size:0.65rem;font-weight:700;color:#0f172a;margin:0 0 0.1rem 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ log.action_type }}</p>
+                            <p style="font-size:0.5rem;color:#94a3b8;font-weight:600;margin:0;">{{ log.actor }} &middot; {{ log.timestamp|timesince }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- System Status -->
+            <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:1.5rem;padding:1.5rem;color:white;position:relative;overflow:hidden;">
+                <div style="position:absolute;right:-1rem;bottom:-1rem;opacity:0.06;">
+                    <i data-lucide="shield-check" style="width:80px;height:80px;"></i>
+                </div>
+                <div style="position:relative;">
+                    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.875rem;">
+                        <span style="width:8px;height:8px;background:{% if stats.maintenance_mode %}#ef4444{% else %}#10b981{% endif %};border-radius:50%;box-shadow:0 0 10px {% if stats.maintenance_mode %}#ef4444{% else %}#10b981{% endif %};display:inline-block;"></span>
+                        <span style="font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;">{% if stats.maintenance_mode %}Maintenance{% else %}Op&eacute;rationnel{% endif %}</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                        <a href="{% url 'core_admin:dashboard' %}" style="display:flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.08);color:white;padding:0.6rem 0.875rem;border-radius:0.75rem;font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;text-decoration:none;transition:background 0.2s;"
+                            onmouseover="this.style.background='rgba(255,255,255,0.15)';"
+                            onmouseout="this.style.background='rgba(255,255,255,0.08)';">
+                            <i data-lucide="layout-dashboard" style="width:11px;height:11px;"></i>Console
+                        </a>
+                        <a href="{% url 'core:landing' %}" style="display:flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.08);color:white;padding:0.6rem 0.875rem;border-radius:0.75rem;font-size:0.6rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;text-decoration:none;transition:background 0.2s;"
+                            onmouseover="this.style.background='rgba(255,255,255,0.15)';"
+                            onmouseout="this.style.background='rgba(255,255,255,0.08)';">
+                            <i data-lucide="external-link" style="width:11px;height:11px;"></i>Site
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

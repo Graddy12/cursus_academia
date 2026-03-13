@@ -1,0 +1,53 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Choisir une organisation — CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<section class="min-h-[80vh] flex items-center justify-center py-12 px-4">
+    <div class="max-w-xl mx-auto w-full">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="building-2" class="w-8 h-8"></i>
+            </div>
+            <h1 class="text-3xl font-black mb-2">Rejoindre une organisation</h1>
+            <p class="text-slate-500">Vous n'êtes pas encore rattaché à une institution. Acceptez une invitation ou créez votre propre espace.</p>
+        </div>
+
+        {% if invitations %}
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-100 divide-y divide-slate-100 mb-6">
+            <div class="p-5">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="mail" class="w-5 h-5 text-primary"></i>
+                    Invitations en attente
+                </h3>
+            </div>
+            {% for inv in invitations %}
+            <div class="p-5 flex items-center justify-between">
+                <div>
+                    <p class="font-semibold">{{ inv.organization.name }}</p>
+                    <p class="text-sm text-slate-500">Rôle : {{ inv.get_role_display }} — Invité le {{ inv.created_at|date:"d/m/Y" }}</p>
+                </div>
+                <a href="{% url 'tenants:accept_invitation' inv.token %}" class="px-4 py-2 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary-dark transition">
+                    Accepter
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-8 text-center mb-6">
+            <i data-lucide="inbox" class="w-12 h-12 text-slate-300 mx-auto mb-4"></i>
+            <p class="text-slate-500">Aucune invitation en attente.</p>
+            <p class="text-sm text-slate-400 mt-1">Contactez l'administrateur de votre institution pour recevoir une invitation.</p>
+        </div>
+        {% endif %}
+
+        <div class="text-center">
+            <p class="text-slate-500 mb-4">Vous êtes administrateur ? Créez votre propre institution :</p>
+            <a href="{% url 'tenants:register_organization' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+                Créer une organisation
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,162 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Gestion Utilisateurs | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-4">
+                    <i data-lucide="users" class="w-10 h-10 text-primary"></i>
+                    Gestion Utilisateurs
+                </h1>
+                <p class="text-slate-500 font-medium mt-1">Surveillance des comptes, rôles et sécurité du campus.</p>
+            </div>
+
+            <a href="{% url 'core_admin:dashboard' %}" class="btn btn-outline shadow-sm flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                RETOUR AU DASHBOARD
+            </a>
+        </div>
+
+        <!-- Role Filter Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-1 overflow-x-auto">
+            <a href="?role=admin"
+                class="px-6 py-4 text-sm font-black transition-all border-b-2 flex items-center gap-2 whitespace-nowrap
+               {% if current_role == 'admin' %}border-primary text-primary bg-primary/5{% else %}border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50{% endif %}">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Administrateurs
+            </a>
+            <a href="?role=teacher"
+                class="px-6 py-4 text-sm font-black transition-all border-b-2 flex items-center gap-2 whitespace-nowrap
+               {% if current_role == 'teacher' %}border-secondary text-secondary bg-secondary/5{% else %}border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50{% endif %}">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i> Professeurs
+            </a>
+            <a href="?role=student"
+                class="px-6 py-4 text-sm font-black transition-all border-b-2 flex items-center gap-2 whitespace-nowrap
+               {% if current_role == 'student' %}border-indigo-600 text-indigo-600 bg-indigo-50{% else %}border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50{% endif %}">
+                <i data-lucide="user" class="w-4 h-4"></i> Étudiants
+            </a>
+        </div>
+
+        <!-- Users Table Card -->
+        <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-50/50">
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                Utilisateur</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Rôle
+                            </th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Statut
+                            </th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date
+                                d'inscription</th>
+                            <th
+                                class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for u in page_obj %}
+                        <tr class="hover:bg-slate-50/50 transition-colors group">
+                            <td class="px-8 py-5">
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-sm font-black text-slate-500 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                        {{ u.first_name|slice:":1" }}{{ u.last_name|slice:":1" }}
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-black text-slate-900">{{ u.get_full_name }}</div>
+                                        <div class="text-[11px] text-slate-400 font-medium">{{ u.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-5">
+                                <span
+                                    class="px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-wider rounded-lg">
+                                    {{ u.get_role_display }}
+                                </span>
+                            </td>
+                            <td class="px-8 py-5">
+                                {% if u.is_active %}
+                                <div class="flex items-center gap-2 text-emerald-500">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="text-xs font-bold">Actif</span>
+                                </div>
+                                {% else %}
+                                <div class="flex items-center gap-2 text-rose-500">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                    <span class="text-xs font-bold">Suspendu</span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="px-8 py-5">
+                                <span class="text-xs font-bold text-slate-400">{{ u.date_joined|date:"d M Y" }}</span>
+                            </td>
+                            <td class="px-8 py-5 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'core_admin:user_activity' u.id %}"
+                                        class="p-2 bg-slate-50 text-slate-400 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
+                                        title="Afficher l'activité">
+                                        <i data-lucide="eye" class="w-5 h-5"></i>
+                                    </a>
+                                    {% if not u.is_superuser %}
+                                    <form action="{% url 'core_admin:suspend_user' u.id %}" method="post" class="inline"
+                                        onsubmit="return confirm('Confirmer la modification du statut de cet utilisateur ?');">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                            class="p-2 rounded-xl transition-all
+                                                {% if u.is_active %}text-rose-500 bg-rose-50 hover:bg-rose-100{% else %}text-emerald-500 bg-emerald-50 hover:bg-emerald-100{% endif %}"
+                                            title="{% if u.is_active %}Suspendre{% else %}Activer{% endif %}">
+                                            <i data-lucide="{% if u.is_active %}user-x{% else %}user-check{% endif %}"
+                                                class="w-5 h-5"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-8 py-20 text-center">
+                                <div class="flex flex-col items-center justify-center text-slate-300">
+                                    <i data-lucide="search-x" class="w-12 h-12 mb-4"></i>
+                                    <p class="text-sm font-bold">Aucun utilisateur trouvé pour ce filtre.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="px-8 py-6 bg-slate-50/50 border-t border-slate-50 flex items-center justify-between">
+                <div class="text-xs font-bold text-slate-400">
+                    Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                </div>
+                <div class="flex gap-2">
+                    {% if page_obj.has_previous %}
+                    <a href="?role={{ current_role }}&page={{ page_obj.previous_page_number }}"
+                        class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 hover:bg-slate-50 transition-all">
+                        Précédent
+                    </a>
+                    {% endif %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?role={{ current_role }}&page={{ page_obj.next_page_number }}"
+                        class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 hover:bg-slate-50 transition-all">
+                        Suivant
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

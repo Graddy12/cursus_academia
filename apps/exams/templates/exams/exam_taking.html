@@ -1,0 +1,201 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Examen en cours : {{ attempt.exam.title }} | CURSUS ACADEMIA{% endblock %}
+
+{% block extra_css %}
+<style>
+    .timer-fixed {
+        position: sticky;
+        top: 100px;
+        background: var(--primary);
+        color: white;
+        padding: 1rem;
+        border-radius: var(--radius);
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+        z-index: 100;
+        margin-bottom: 2rem;
+    }
+
+    .timer-fixed .time {
+        font-size: 1.8rem;
+        font-weight: 800;
+    }
+
+    .question-block {
+        margin-bottom: 3rem;
+        border-left: 5px solid var(--border);
+        padding-left: 1.5rem;
+    }
+
+    .question-block:focus-within {
+        border-left-color: var(--primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Main Timer -->
+    <div class="fixed top-24 right-8 z-50">
+        <div class="bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 text-center min-w-[140px]">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Temps Total</p>
+            <div class="text-3xl font-black text-slate-900" id="countdown">--:--</div>
+        </div>
+
+        {% if attempt.exam.time_per_question %}
+        <div class="bg-primary rounded-3xl p-6 shadow-2xl mt-4 text-center text-white" id="question-timer-box">
+            <p class="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Question</p>
+            <div class="text-3xl font-black" id="q-countdown">{{ attempt.exam.time_per_question }}s</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mb-12">
+        <h1 class="text-4xl font-black text-slate-900 tracking-tight mb-2">{{ attempt.exam.title }}</h1>
+        <div class="flex items-center gap-4">
+            <span class="px-3 py-1 bg-slate-100 text-slate-500 text-[11px] font-black uppercase rounded-full">
+                Tentative {{ total_attempts }} / {{ attempt.exam.max_attempts }}
+            </span>
+            <div class="h-1 w-1 bg-slate-200 rounded-full"></div>
+            <span class="text-sm font-bold text-slate-400">Ne fermez pas cette page.</span>
+        </div>
+    </div>
+
+    <form id="exam-form" method="post" class="space-y-8">
+        {% csrf_token %}
+
+        {% for question in questions %}
+        <div class="question-step {% if attempt.exam.time_per_question and not forloop.first %}hidden{% endif %}"
+            id="q-step-{{ forloop.counter0 }}">
+            <div class="bg-white rounded-[2.5rem] p-10 shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-10">
+                    <span
+                        class="w-12 h-12 bg-primary/10 text-primary rounded-2xl flex items-center justify-center font-black">
+                        {{ forloop.counter }}
+                    </span>
+                    <span class="text-sm font-black text-slate-300 uppercase tracking-widest">
+                        {{ question.points }} Points
+                    </span>
+                </div>
+
+                <h2 class="text-2xl font-bold text-slate-900 mb-10 leading-tight">{{ question.text }}</h2>
+
+                {% if question.question_type == 'mcq' %}
+                <div class="grid grid-cols-1 gap-4">
+                    {% for choice in question.choices.all %}
+                    <label
+                        class="relative flex items-center p-6 bg-slate-50 rounded-3xl border-2 border-transparent hover:border-primary/20 hover:bg-white transition-all cursor-pointer group">
+                        <input type="radio" name="q_{{ question.id }}" value="{{ choice.id }}"
+                            class="w-6 h-6 text-primary border-slate-200 focus:ring-primary">
+                        <span class="ml-4 font-bold text-slate-700 group-hover:text-slate-900">{{ choice.text }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% elif question.question_type == 'text' %}
+                <textarea name="q_{{ question.id }}" rows="6"
+                    class="w-full px-8 py-6 bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-[2rem] text-lg transition-all"
+                    placeholder="Votre réponse détaillée..."></textarea>
+                {% elif question.question_type == 'code' %}
+                <div class="bg-slate-900 rounded-3xl p-6">
+                    <textarea name="q_{{ question.id }}" rows="12"
+                        class="w-full bg-transparent border-0 focus:ring-0 text-emerald-400 font-mono text-sm"
+                        placeholder="// Écrivez votre code ici..."></textarea>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if attempt.exam.time_per_question %}
+            <div class="flex justify-end mt-8">
+                <button type="button" onclick="nextQuestion({{ forloop.counter0 }})" alt="Suivant"
+                    class="px-10 py-5 bg-slate-900 text-white font-black rounded-3xl hover:bg-primary transition-all flex items-center gap-3">
+                    Question Suivante <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div id="final-submit-box" class="{% if attempt.exam.time_per_question %}hidden{% endif %} text-center pt-12">
+            <button type="submit"
+                class="px-16 py-6 bg-secondary text-white font-black rounded-[2rem] shadow-2xl shadow-secondary/30 hover:scale-105 active:scale-95 transition-all text-xl">
+                Soumettre mon examen
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let timeLeft = {{ time_left }};
+    const countdownEl = document.getElementById('countdown');
+    const form = document.getElementById('exam-form');
+
+    // Per question timer
+    let qTimeLeft = {{ attempt.exam.time_per_question|default: 0 }};
+    let currentStep = 0;
+    const totalSteps = {{ questions| length }};
+    const hasQTimer = {% if attempt.exam.time_per_question %}true{% else %} false{% endif %};
+
+    function updateMainTimer() {
+        if (timeLeft <= 0) {
+            countdownEl.innerText = "FIN";
+            submitExam();
+            return;
+        }
+        const min = Math.floor(timeLeft / 60);
+        const sec = timeLeft % 60;
+        countdownEl.innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        timeLeft--;
+    }
+
+    function updateQuestionTimer() {
+        if (!hasQTimer) return;
+
+        const qCountdownEl = document.getElementById('q-countdown');
+        if (qTimeLeft <= 0) {
+            nextQuestion(currentStep); // Auto move to next
+            return;
+        }
+        qCountdownEl.innerText = qTimeLeft + 's';
+        qTimeLeft--;
+    }
+
+    function nextQuestion(step) {
+        if (!hasQTimer) return;
+
+        document.getElementById(`q-step-${step}`).classList.add('hidden');
+        currentStep++;
+
+        if (currentStep < totalSteps) {
+            document.getElementById(`q-step-${currentStep}`).classList.remove('hidden');
+            qTimeLeft = {{ attempt.exam.time_per_question |default: 0 }
+        };
+    } else {
+        document.getElementById('final-submit-box').classList.remove('hidden');
+        document.getElementById('question-timer-box')?.classList.add('hidden');
+        hasQTimer = false;
+    }
+    }
+
+    function submitExam() {
+        window.onbeforeunload = null;
+        form.submit();
+    }
+
+    setInterval(updateMainTimer, 1000);
+    if (hasQTimer) setInterval(updateQuestionTimer, 1000);
+
+    updateMainTimer();
+    updateQuestionTimer();
+
+    window.onbeforeunload = function () {
+        return "Attention ! L'examen est en cours. Vos réponses pourraient être perdues.";
+    };
+
+    form.onsubmit = function () {
+        window.onbeforeunload = null;
+    };
+</script>
+{% endblock %}

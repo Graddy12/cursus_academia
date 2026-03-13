@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CURSUS ACADEMIA | Maintenance en cours</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-md w-full text-center space-y-8 animate-in fade-in zoom-in duration-700">
+        <img src="/static/images/logo.png" alt="CURSUS ACADEMIA" class="w-32 h-32 rounded-3xl mx-auto mb-4 shadow-lg">
+
+        <h1 class="text-4xl font-black text-slate-900 tracking-tight">Pause technique !</h1>
+
+        <div class="bg-white p-8 rounded-[2.5rem] border border-blue-50 shadow-xl shadow-blue-900/5">
+            <p class="text-slate-600 font-medium leading-relaxed">
+                {{ message|default:"Le système est actuellement en maintenance pour amélioration. Nous revenons très vite !" }}
+            </p>
+        </div>
+
+        <div class="pt-4">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">CURSUS ACADEMIA • Système de Gestion
+                Académique</p>
+        </div>
+    </div>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

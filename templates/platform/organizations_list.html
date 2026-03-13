@@ -1,0 +1,126 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Organisations — CURSUS ACADEMIA Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-2 text-slate-400 text-sm mb-3">
+                <a href="{% url 'platform:dashboard' %}" class="hover:text-white">Dashboard</a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-white">Organisations</span>
+            </div>
+            <h1 class="text-2xl font-black">Organisations</h1>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 -mt-4">
+        <!-- Filters -->
+        <div class="bg-white rounded-xl shadow border border-slate-100 p-4 mb-6 flex flex-wrap gap-4 items-center">
+            <form method="get" class="flex flex-wrap gap-3 items-center flex-1">
+                <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Rechercher une organisation…"
+                    class="border border-slate-200 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-primary w-64">
+                <select name="verified" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                    <option value="">Tous statuts</option>
+                    <option value="1" {% if request.GET.verified == "1" %}selected{% endif %}>Vérifiées</option>
+                    <option value="0" {% if request.GET.verified == "0" %}selected{% endif %}>En attente</option>
+                </select>
+                <select name="active" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                    <option value="">Actif/Désactivé</option>
+                    <option value="1" {% if request.GET.active == "1" %}selected{% endif %}>Actives</option>
+                    <option value="0" {% if request.GET.active == "0" %}selected{% endif %}>Désactivées</option>
+                </select>
+                <button type="submit" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary/90">Filtrer</button>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-xl shadow border border-slate-100 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase text-xs">
+                        <th class="px-6 py-4 text-left font-semibold">Organisation</th>
+                        <th class="px-6 py-4 text-left font-semibold">Propriétaire</th>
+                        <th class="px-6 py-4 text-left font-semibold">Plan</th>
+                        <th class="px-6 py-4 text-center font-semibold">Membres</th>
+                        <th class="px-6 py-4 text-center font-semibold">Vérifiée</th>
+                        <th class="px-6 py-4 text-center font-semibold">Active</th>
+                        <th class="px-6 py-4 text-left font-semibold">Créée le</th>
+                        <th class="px-6 py-4 text-center font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for org in organizations %}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                {% if org.logo %}
+                                <img src="{{ org.logo.url }}" class="w-8 h-8 rounded-lg object-cover" alt="">
+                                {% else %}
+                                <div class="w-8 h-8 bg-primary/10 text-primary rounded-lg flex items-center justify-center font-bold text-sm">{{ org.name|first }}</div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'platform:organization_detail' org.id %}" class="font-semibold hover:text-primary">{{ org.name }}</a>
+                                    <p class="text-xs text-slate-400">{{ org.slug }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600">
+                            {% if org.owner %}{{ org.owner.get_full_name|default:org.owner.email }}{% else %}—{% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% with plan=org.current_plan %}
+                            {% if plan %}
+                            <span class="px-2 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold">{{ plan.name }}</span>
+                            {% else %}
+                            <span class="text-slate-400">—</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td class="px-6 py-4 text-center font-medium">{{ org.user_count }}</td>
+                        <td class="px-6 py-4 text-center">
+                            {% if org.is_verified %}
+                            <span class="inline-block w-3 h-3 bg-emerald-500 rounded-full" title="Vérifiée"></span>
+                            {% else %}
+                            <span class="inline-block w-3 h-3 bg-amber-400 rounded-full" title="En attente"></span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            {% if org.is_active %}
+                            <span class="inline-block w-3 h-3 bg-emerald-500 rounded-full" title="Active"></span>
+                            {% else %}
+                            <span class="inline-block w-3 h-3 bg-red-400 rounded-full" title="Désactivée"></span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-slate-400">{{ org.created_at|date:"d/m/Y" }}</td>
+                        <td class="px-6 py-4 text-center">
+                            <a href="{% url 'platform:organization_detail' org.id %}" class="text-primary hover:underline text-sm font-medium">Détails</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-slate-400">Aucune organisation trouvée.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if organizations.has_other_pages %}
+        <div class="flex justify-center mt-6 gap-2">
+            {% if organizations.has_previous %}
+            <a href="?page={{ organizations.previous_page_number }}" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-slate-50">&laquo; Précédent</a>
+            {% endif %}
+            {% for num in organizations.paginator.page_range %}
+            <a href="?page={{ num }}" class="px-3 py-2 bg-white border rounded-lg text-sm {% if organizations.number == num %}bg-primary text-white border-primary{% else %}hover:bg-slate-50{% endif %}">{{ num }}</a>
+            {% endfor %}
+            {% if organizations.has_next %}
+            <a href="?page={{ organizations.next_page_number }}" class="px-4 py-2 bg-white border rounded-lg text-sm hover:bg-slate-50">Suivant &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

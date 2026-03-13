@@ -1,0 +1,80 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Activité : {{ viewed_user.get_full_name }} | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-6">
+                <div
+                    class="w-20 h-20 rounded-3xl bg-slate-100 flex items-center justify-center text-3xl font-black text-slate-400">
+                    {{ viewed_user.first_name|slice:":1" }}{{ viewed_user.last_name|slice:":1" }}
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tight">{{ viewed_user.get_full_name }}</h1>
+                    <p class="text-slate-500 font-medium">{{ viewed_user.email }} • <span
+                            class="text-primary">{{ viewed_user.get_role_display }}</span></p>
+                </div>
+            </div>
+            <a href="{% url 'core_admin:admin_users' %}?role={{ viewed_user.role }}"
+                class="btn btn-outline btn-sm">Retour à la liste</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Actions performed by the user -->
+            <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-8 border-b border-slate-50 flex items-center gap-3">
+                    <i data-lucide="activity" class="w-6 h-6 text-primary"></i>
+                    <h2 class="text-xl font-black text-slate-900">Actions effectuées</h2>
+                </div>
+                <div class="p-0">
+                    {% for log in user_logs %}
+                    <div class="p-6 border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-all">
+                        <div class="flex justify-between items-start mb-2">
+                            <span
+                                class="px-2 py-0.5 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-wider rounded">
+                                {{ log.get_action_type_display }}
+                            </span>
+                            <span
+                                class="text-[10px] font-bold text-slate-400">{{ log.timestamp|date:"d M Y, H:i" }}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed font-medium">{{ log.description }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="p-12 text-center text-slate-400 italic text-sm">Aucune action enregistrée.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Actions concerning this user -->
+            <div class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-8 border-b border-slate-50 flex items-center gap-3">
+                    <i data-lucide="history" class="w-6 h-6 text-amber-500"></i>
+                    <h2 class="text-xl font-black text-slate-900">Historique administratif</h2>
+                </div>
+                <div class="p-0">
+                    {% for log in concerning_logs %}
+                    <div class="p-6 border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-all">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[8px] font-black">
+                                    {{ log.actor.first_name|slice:":1" }}
+                                </div>
+                                <span class="text-[10px] font-bold text-slate-500">{{ log.actor.get_full_name }}</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-400">{{ log.timestamp|date:"d M Y" }}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 font-medium">{{ log.description }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="p-12 text-center text-slate-400 italic text-sm">Aucun événement administratif.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

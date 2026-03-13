@@ -1,0 +1,190 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Journal d'Audit & Sécurité | CURSUS ACADEMIA Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-8">
+
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-6">
+                <div
+                    class="w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-3xl shadow-xl">
+                    <i data-lucide="shield-alert"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tight">Journal d'Audit & Sécurité</h1>
+                    <p class="text-slate-500 font-medium tracking-tight">Historique complet des actions critiques
+                        effectuées sur la plateforme.</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'core_admin:dashboard' %}"
+                    class="btn btn-outline flex items-center gap-2 border-2 px-6">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    DASHBOARD
+                </a>
+            </div>
+        </div>
+
+        <!-- Filters/Stats Bar (Optional but looks premium) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-primary flex items-center justify-center">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Actions</p>
+                    <p class="text-xl font-black text-slate-900">{{ page_obj.paginator.count }}</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="user-cog" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Acteurs Actifs</p>
+                    <p class="text-xl font-black text-slate-900">Admin Console</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sûreté</p>
+                    <p class="text-xl font-black text-slate-900">Chiffré</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Table Card -->
+        <div class="bg-white rounded-[2.5rem] border border-blue-50 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/50 border-b border-slate-100">
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                Action</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                Acteur</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                Détails / Cible</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                Provenance</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for log in page_obj %}
+                        <tr class="hover:bg-blue-50/30 transition-colors group">
+                            <td class="px-8 py-6">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border
+                                    {% if 'DELETE' in log.action_type %}
+                                        bg-rose-50 text-rose-600 border-rose-100
+                                    {% elif 'LOG' in log.action_type %}
+                                        bg-blue-50 text-primary border-blue-100
+                                    {% elif 'CREATE' in log.action_type %}
+                                        bg-emerald-50 text-emerald-600 border-emerald-100
+                                    {% else %}
+                                        bg-slate-50 text-slate-600 border-slate-200
+                                    {% endif %}">
+                                    <span
+                                        class="w-1.5 h-1.5 rounded-full 
+                                        {% if 'DELETE' in log.action_type %}bg-rose-500{% elif 'CREATE' in log.action_type %}bg-emerald-500{% else %}bg-primary{% endif %}"></span>
+                                    {{ log.get_action_type_display }}
+                                </span>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xs font-black text-slate-500 group-hover:bg-primary group-hover:text-white transition-all">
+                                        {{ log.actor.first_name|slice:":1" }}{{ log.actor.last_name|slice:":1" }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900 leading-tight">
+                                            {{ log.actor.get_full_name|default:log.actor.email }}</p>
+                                        <p class="text-[10px] font-black text-primary uppercase tracking-tighter">
+                                            {{ log.actor.get_role_display }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <p class="text-sm text-slate-600 font-medium leading-relaxed max-w-xs">
+                                    {{ log.description }}</p>
+                                {% if log.object_id %}
+                                <div
+                                    class="inline-flex items-center gap-1 mt-2 text-[10px] font-black text-slate-400 bg-slate-50 px-2 py-0.5 rounded">
+                                    <i data-lucide="hash" class="w-3 h-3"></i> ID: {{ log.object_id|truncatechars:12 }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex flex-col">
+                                    <span
+                                        class="text-xs font-mono font-bold text-slate-400">{{ log.ip_address|default:"127.0.0.1" }}</span>
+                                    <span
+                                        class="text-[9px] text-slate-300 font-black uppercase tracking-widest mt-1">IPv4
+                                        Adr.</span>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex flex-col">
+                                    <span
+                                        class="text-sm font-bold text-slate-900 tracking-tight">{{ log.timestamp|date:"d M Y" }}</span>
+                                    <span class="text-xs font-medium text-slate-400 italic">à
+                                        {{ log.timestamp|date:"H:i:s" }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-8 py-20 text-center">
+                                <div
+                                    class="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center mx-auto mb-4 text-slate-200">
+                                    <i data-lucide="clipboard-list" class="w-10 h-10"></i>
+                                </div>
+                                <p class="text-slate-400 font-bold">Aucun log d'audit enregistré pour le moment.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="px-8 py-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                <p class="text-xs font-bold text-slate-400">
+                    Affichage de <span class="text-slate-900">{{ page_obj.start_index }}</span> à <span
+                        class="text-slate-900">{{ page_obj.end_index }}</span> sur <span
+                        class="text-slate-900">{{ paginator.count }}</span> actions
+                </p>
+                <div class="flex gap-2">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}"
+                        class="p-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:text-primary hover:border-primary transition-all shadow-sm">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </a>
+                    {% endif %}
+
+                    <span
+                        class="px-4 py-2 bg-white border border-blue-100 rounded-xl text-xs font-black text-primary shadow-sm">
+                        PAGE {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}"
+                        class="p-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:text-primary hover:border-primary transition-all shadow-sm">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,287 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CURSUS ACADEMIA — Plateforme LMS SaaS pour Universités</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#0047AB', dark: '#003380', light: '#dbeafe' },
+                        secondary: { DEFAULT: '#EE2737', dark: '#c41e2b' },
+                        accent: { DEFAULT: '#10b981' },
+                    },
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .animate-gradient { background-size: 200% 200%; animation: gradient 8s ease infinite; }
+        @keyframes gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.18); }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    <!-- ─── Navbar ──────────────────────────────────────────────────────────── -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+            <a href="{% url 'tenants:saas_landing' %}" class="flex items-center gap-2">
+                <div class="bg-primary text-white font-black text-xl w-9 h-9 rounded-lg flex items-center justify-center">F</div>
+                <span class="text-2xl font-black tracking-tight">FA<span class="text-secondary">SIA</span></span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-slate-600 hover:text-primary font-medium transition">Fonctionnalités</a>
+                <a href="#pricing" class="text-slate-600 hover:text-primary font-medium transition">Plans</a>
+                <a href="#testimonials" class="text-slate-600 hover:text-primary font-medium transition">Témoignages</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'users:login' %}" class="px-4 py-2 text-slate-700 font-semibold hover:text-primary transition">Connexion</a>
+                <a href="{% url 'tenants:register_organization' %}" class="px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark transition shadow-lg shadow-primary/20">Démarrer gratuitement</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ─── Hero ────────────────────────────────────────────────────────────── -->
+    <section class="pt-32 pb-20 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-semibold mb-8">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Plateforme SaaS pour l'éducation supérieure
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black leading-tight mb-6">
+                Digitalisons l'enseignement<br>
+                <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent animate-gradient">universitaire ensemble</span>
+            </h1>
+            <p class="text-xl text-slate-500 max-w-2xl mx-auto mb-10">
+                CURSUS ACADEMIA est la plateforme tout-en-un pour les universités : gestion de classes, examens en ligne,
+                travaux pratiques, projets étudiants et bien plus. Chaque institution, sa propre plateforme.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'tenants:register_organization' %}" class="px-8 py-4 bg-primary text-white text-lg font-bold rounded-2xl hover:bg-primary-dark transition shadow-xl shadow-primary/30 flex items-center justify-center gap-2">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                    Inscrire mon université
+                </a>
+                <a href="#features" class="px-8 py-4 bg-white text-slate-700 text-lg font-semibold rounded-2xl border-2 border-slate-200 hover:border-primary hover:text-primary transition flex items-center justify-center gap-2">
+                    <i data-lucide="play-circle" class="w-5 h-5"></i>
+                    Voir la démo
+                </a>
+            </div>
+            <div class="mt-12 flex items-center justify-center gap-8 text-slate-400">
+                <div class="text-center">
+                    <p class="text-3xl font-black text-slate-800">{{ stats.total_organizations }}+</p>
+                    <p class="text-sm">Institutions</p>
+                </div>
+                <div class="w-px h-10 bg-slate-200"></div>
+                <div class="text-center">
+                    <p class="text-3xl font-black text-slate-800">{{ stats.total_users }}+</p>
+                    <p class="text-sm">Utilisateurs</p>
+                </div>
+                <div class="w-px h-10 bg-slate-200"></div>
+                <div class="text-center">
+                    <p class="text-3xl font-black text-slate-800">30j</p>
+                    <p class="text-sm">Essai gratuit</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Features ────────────────────────────────────────────────────────── -->
+    <section id="features" class="py-20 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black mb-4">Tout ce dont votre université a besoin</h2>
+                <p class="text-lg text-slate-500 max-w-xl mx-auto">Une suite complète d'outils pédagogiques, isolés et sécurisés pour chaque institution.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                {% for feature in features_list %}
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition">
+                        <i data-lucide="{{ feature.icon }}" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">{{ feature.title }}</h3>
+                    <p class="text-slate-500">{{ feature.desc }}</p>
+                </div>
+                {% empty %}
+                <!-- Features statiques si non passées en contexte -->
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition">
+                        <i data-lucide="school" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Multi-tenant isolé</h3>
+                    <p class="text-slate-500">Chaque université a son propre espace avec ses données, utilisateurs et paramètres totalement isolés.</p>
+                </div>
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6 group-hover:bg-emerald-500 group-hover:text-white transition">
+                        <i data-lucide="file-check" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Examens & QCM en ligne</h3>
+                    <p class="text-slate-500">Création d'évaluations avec timer, randomisation, mode anti-triche et correction automatique.</p>
+                </div>
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-6 group-hover:bg-violet-500 group-hover:text-white transition">
+                        <i data-lucide="folder-kanban" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Travaux pratiques</h3>
+                    <p class="text-slate-500">Soumission de TP, correction, grilles d'évaluation, retards avec pénalité et tentatives multiples.</p>
+                </div>
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-6 group-hover:bg-amber-500 group-hover:text-white transition">
+                        <i data-lucide="users" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Gestion de classes</h3>
+                    <p class="text-slate-500">Codes d'invitation, modules, ressources, emploi du temps, présences et forum de discussion.</p>
+                </div>
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-6 group-hover:bg-rose-500 group-hover:text-white transition">
+                        <i data-lucide="rocket" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Galerie de projets</h3>
+                    <p class="text-slate-500">Espace d'exposition pour les projets étudiants avec visibilité publique et système de likes.</p>
+                </div>
+                <div class="p-8 rounded-2xl border border-slate-100 hover:shadow-xl hover:border-primary/20 transition group">
+                    <div class="w-14 h-14 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center mb-6 group-hover:bg-cyan-500 group-hover:text-white transition">
+                        <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Analytiques & Export</h3>
+                    <p class="text-slate-500">Tableaux de bord statistiques, export PDF/Excel, fiches de cotation et audit de sécurité.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── How it Works ────────────────────────────────────────────────────── -->
+    <section class="py-20 px-4">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-4xl font-black mb-4">Prêt en 3 minutes</h2>
+            <p class="text-lg text-slate-500 mb-16">Aucune installation. Aucune compétence technique requise.</p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-black">1</div>
+                    <h3 class="text-xl font-bold mb-2">Inscrivez votre université</h3>
+                    <p class="text-slate-500">Remplissez le formulaire avec les infos de votre institution et créez votre compte admin.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-secondary text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-black">2</div>
+                    <h3 class="text-xl font-bold mb-2">Invitez votre équipe</h3>
+                    <p class="text-slate-500">Ajoutez professeurs et étudiants via invitations email — ils rejoignent en un clic.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-accent text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-black">3</div>
+                    <h3 class="text-xl font-bold mb-2">Enseignez & évaluez</h3>
+                    <p class="text-slate-500">Créez vos cours, examens et TP. Tout est automatisé et prêt à l'emploi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Pricing ─────────────────────────────────────────────────────────── -->
+    <section id="pricing" class="py-20 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black mb-4">Un plan adapté à chaque institution</h2>
+                <p class="text-lg text-slate-500">30 jours d'essai gratuit sur tous les plans — aucune carte bancaire requise.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                {% for plan in plans %}
+                <div class="relative p-8 rounded-2xl border-2 {% if plan.is_featured %}border-primary shadow-xl shadow-primary/10 scale-105{% else %}border-slate-200{% endif %} bg-white">
+                    {% if plan.is_featured %}
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-sm font-bold rounded-full">Populaire</div>
+                    {% endif %}
+                    <h3 class="text-2xl font-bold mb-2">{{ plan.name }}</h3>
+                    <p class="text-slate-500 mb-6">{{ plan.description }}</p>
+                    <div class="mb-8">
+                        <span class="text-4xl font-black text-emerald-600">Gratuit</span>
+                        <span class="text-slate-400">pendant 30 jours</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-emerald-500"></i>
+                            {% if plan.max_users == 0 %}Utilisateurs illimités{% else %}Jusqu'à {{ plan.max_users }} utilisateurs{% endif %}
+                        </li>
+                        <li class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-emerald-500"></i>
+                            {% if plan.max_classes == 0 %}Classes illimitées{% else %}{{ plan.max_classes }} classes{% endif %}
+                        </li>
+                        <li class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-emerald-500"></i>
+                            {{ plan.max_storage_mb }} Mo de stockage
+                        </li>
+                        {% if plan.has_custom_branding %}
+                        <li class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-emerald-500"></i>
+                            Branding personnalisé
+                        </li>
+                        {% endif %}
+                        {% if plan.has_priority_support %}
+                        <li class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-emerald-500"></i>
+                            Support prioritaire
+                        </li>
+                        {% endif %}
+                        {% if plan.has_api_access %}
+                        <li class="flex items-center gap-2 text-slate-600">
+                            <i data-lucide="check" class="w-5 h-5 text-emerald-500"></i>
+                            Accès API
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <a href="{% url 'tenants:register_organization' %}?plan={{ plan.id }}" class="block w-full py-3 text-center rounded-xl font-bold transition {% if plan.is_featured %}bg-primary text-white hover:bg-primary-dark{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">
+                        Commencer l'essai gratuit
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-span-3 text-center text-slate-400 py-12">
+                    <p>Les plans seront bientôt disponibles. Inscrivez-vous pour profiter de l'essai gratuit.</p>
+                    <a href="{% url 'tenants:register_organization' %}" class="mt-4 inline-block px-6 py-3 bg-primary text-white rounded-xl font-bold">Démarrer gratuitement</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── CTA Final ───────────────────────────────────────────────────────── -->
+    <section class="py-20 px-4">
+        <div class="max-w-4xl mx-auto text-center bg-gradient-to-r from-primary to-blue-700 rounded-3xl p-12 md:p-16 text-white">
+            <h2 class="text-4xl font-black mb-4">Prêt à transformer votre université ?</h2>
+            <p class="text-xl text-blue-100 mb-8">Rejoignez les institutions qui ont déjà fait le pas vers l'enseignement numérique.</p>
+            <a href="{% url 'tenants:register_organization' %}" class="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary text-lg font-bold rounded-2xl hover:bg-blue-50 transition shadow-xl">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                Inscrire mon université — Gratuit 30 jours
+            </a>
+        </div>
+    </section>
+
+    <!-- ─── Footer ──────────────────────────────────────────────────────────── -->
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div class="bg-primary text-white font-black text-lg w-8 h-8 rounded-lg flex items-center justify-center">F</div>
+                <span class="text-xl font-bold text-white">CURSUS ACADEMIA</span>
+            </div>
+            <div class="flex gap-6 text-sm">
+                <a href="{% url 'tenants:pricing' %}" class="hover:text-white transition">Plans</a>
+                <a href="#" class="hover:text-white transition">Documentation</a>
+                <a href="#" class="hover:text-white transition">Contact</a>
+                <a href="#" class="hover:text-white transition">CGU</a>
+            </div>
+            <p class="text-sm">&copy; 2026 CURSUS ACADEMIA. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

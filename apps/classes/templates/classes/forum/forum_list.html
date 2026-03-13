@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Forum | {{ classroom.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-16">
+    <div class="flex justify-between items-center mb-12">
+        <div>
+            <a href="{% url 'classes:detail' classroom.pk %}"
+                class="inline-flex items-center text-slate-400 hover:text-primary transition-colors mb-4 text-sm">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Retour à la classe
+            </a>
+            <h1 class="text-4xl font-black text-slate-900 tracking-tight">💬 Forum de discussion</h1>
+            <p class="text-slate-500 mt-2">Échangez avec vos professeurs et camarades sur le cours.</p>
+        </div>
+        <a href="{% url 'classes:create_topic' classroom.pk %}"
+            class="px-8 py-3 bg-primary text-white font-black rounded-xl shadow-lg shadow-primary/25 hover:scale-105 transition-all">
+            + Nouveau sujet
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <div
+            class="grid grid-cols-12 bg-slate-50 p-6 border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <div class="col-span-12 md:col-span-7">Sujet / Discussion</div>
+            <div class="hidden md:block md:col-span-2 text-center">Réponses</div>
+            <div class="hidden md:block md:col-span-3 text-right">Dernier message</div>
+        </div>
+
+        <div class="divide-y divide-slate-50">
+            {% for topic in topics %}
+            <div class="grid grid-cols-12 p-6 hover:bg-slate-50 transition-colors items-center group">
+                <div class="col-span-12 md:col-span-7">
+                    <a href="{% url 'classes:topic_detail' topic.pk %}"
+                        class="text-lg font-bold text-slate-900 group-hover:text-primary transition-colors">
+                        {% if topic.is_closed %}<i data-lucide="lock"
+                            class="w-4 h-4 inline mr-2 text-slate-400"></i>{% endif %}
+                        {{ topic.title }}
+                    </a>
+                    <div class="flex items-center gap-3 mt-1 text-xs text-slate-500 font-medium">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="user" class="w-3 h-3"></i> {{ topic.author.get_full_name }}
+                        </span>
+                        <span>• {{ topic.created_at|date:"d M Y" }}</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex md:col-span-2 justify-center">
+                    <span class="px-3 py-1 bg-slate-100 rounded-full text-xs font-bold text-slate-600">
+                        {{ topic.replies_count }}
+                    </span>
+                </div>
+                <div class="hidden md:block md:col-span-3 text-right">
+                    <p class="text-xs font-bold text-slate-900">Il y a quelques jours</p>
+                    <p class="text-[10px] text-slate-400">Activité récente</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-20 text-center">
+                <div
+                    class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-200">
+                    <i data-lucide="message-square" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">Aucun sujet pour le moment</h3>
+                <p class="text-slate-400 text-sm">Soyez le premier à lancer une discussion !</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

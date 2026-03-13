@@ -1,0 +1,229 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ org.name }} — CURSUS ACADEMIA Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-2 text-slate-400 text-sm mb-3">
+                <a href="{% url 'platform:dashboard' %}" class="hover:text-white">Dashboard</a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <a href="{% url 'platform:organizations' %}" class="hover:text-white">Organisations</a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-white">{{ org.name }}</span>
+            </div>
+            <div class="flex items-center gap-4">
+                {% if org.logo %}
+                <img src="{{ org.logo.url }}" class="w-14 h-14 rounded-xl object-cover border-2 border-white/20" alt="">
+                {% else %}
+                <div class="w-14 h-14 bg-white/10 rounded-xl flex items-center justify-center font-black text-2xl">{{ org.name|first }}</div>
+                {% endif %}
+                <div>
+                    <h1 class="text-2xl font-black">{{ org.name }}</h1>
+                    <p class="text-slate-400">{{ org.slug }} · {{ org.country|default:"Pays non renseigné" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 -mt-4">
+        <!-- Actions rapides -->
+        <div class="flex flex-wrap gap-3 mb-6">
+            <form method="post" action="{% url 'platform:toggle_verification' org.id %}">
+                {% csrf_token %}
+                {% if org.is_verified %}
+                <button class="bg-amber-100 text-amber-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-amber-200 transition">
+                    <i data-lucide="shield-off" class="w-4 h-4 inline mr-1"></i>Retirer la vérification
+                </button>
+                {% else %}
+                <button class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-200 transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 inline mr-1"></i>Vérifier
+                </button>
+                {% endif %}
+            </form>
+            <form method="post" action="{% url 'platform:toggle_active' org.id %}">
+                {% csrf_token %}
+                {% if org.is_active %}
+                <button class="bg-red-100 text-red-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-200 transition">
+                    <i data-lucide="power-off" class="w-4 h-4 inline mr-1"></i>Désactiver
+                </button>
+                {% else %}
+                <button class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-200 transition">
+                    <i data-lucide="power" class="w-4 h-4 inline mr-1"></i>Activer
+                </button>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6 mb-8">
+            <!-- Infos -->
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-6">
+                <h2 class="font-bold text-lg mb-4">Informations</h2>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Propriétaire</dt>
+                        <dd class="font-medium">{{ org.owner.get_full_name|default:org.owner.email }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Email contact</dt>
+                        <dd class="font-medium">{{ org.contact_email|default:"—" }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Téléphone</dt>
+                        <dd class="font-medium">{{ org.contact_phone|default:"—" }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Site web</dt>
+                        <dd class="font-medium">{{ org.website|default:"—" }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Créée le</dt>
+                        <dd class="font-medium">{{ org.created_at|date:"d/m/Y H:i" }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Statut</dt>
+                        <dd>
+                            {% if org.is_active %}
+                            <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">Active</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">Désactivée</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-slate-500">Vérifiée</dt>
+                        <dd>
+                            {% if org.is_verified %}
+                            <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">Oui</span>
+                            {% else %}
+                            <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-semibold">Non</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+
+            <!-- Abonnement -->
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-6">
+                <h2 class="font-bold text-lg mb-4">Abonnement</h2>
+                {% if subscription %}
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Plan</span>
+                        <span class="font-semibold text-primary">{{ subscription.plan.name }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Statut</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-semibold
+                            {% if subscription.status == 'active' %}bg-emerald-100 text-emerald-700
+                            {% elif subscription.status == 'trial' %}bg-blue-100 text-blue-700
+                            {% elif subscription.status == 'past_due' %}bg-amber-100 text-amber-700
+                            {% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ subscription.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Cycle</span>
+                        <span class="font-medium">{{ subscription.get_billing_cycle_display }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Début</span>
+                        <span class="font-medium">{{ subscription.start_date|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Prochain renouvellement</span>
+                        <span class="font-medium">{{ subscription.end_date|date:"d/m/Y"|default:"—" }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-slate-400 text-sm">Aucun abonnement actif.</p>
+                {% endif %}
+            </div>
+
+            <!-- Statistiques -->
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-6">
+                <h2 class="font-bold text-lg mb-4">Statistiques</h2>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-slate-500">Utilisateurs</span>
+                            <span class="font-medium">{{ org_stats.users }}{% if subscription %} / {{ subscription.plan.max_users }}{% endif %}</span>
+                        </div>
+                        {% if subscription %}
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-primary rounded-full h-2" style="width: {% widthratio org_stats.users subscription.plan.max_users 100 %}%"></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-slate-500">Classes</span>
+                            <span class="font-medium">{{ org_stats.classes }}{% if subscription %} / {{ subscription.plan.max_classes }}{% endif %}</span>
+                        </div>
+                        {% if subscription %}
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-violet-500 rounded-full h-2" style="width: {% widthratio org_stats.classes subscription.plan.max_classes 100 %}%"></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Départements</span>
+                        <span class="font-medium">{{ org_stats.departments }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Professeurs</span>
+                        <span class="font-medium">{{ org_stats.teachers }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-500">Étudiants</span>
+                        <span class="font-medium">{{ org_stats.students }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Membres -->
+        <div class="bg-white rounded-xl shadow border border-slate-100 p-6 mb-8">
+            <h2 class="font-bold text-lg mb-4">Membres ({{ members.count }})</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-slate-500 uppercase text-xs">
+                            <th class="pb-3 text-left font-semibold">Nom</th>
+                            <th class="pb-3 text-left font-semibold">Email</th>
+                            <th class="pb-3 text-left font-semibold">Rôle</th>
+                            <th class="pb-3 text-left font-semibold">Statut</th>
+                            <th class="pb-3 text-left font-semibold">Inscription</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        {% for member in members %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 font-medium">{{ member.get_full_name|default:"—" }}</td>
+                            <td class="py-3 text-slate-500">{{ member.email }}</td>
+                            <td class="py-3">
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                    {% if member.role == 'admin' %}bg-violet-100 text-violet-700
+                                    {% elif member.role == 'teacher' %}bg-blue-100 text-blue-700
+                                    {% else %}bg-slate-100 text-slate-600{% endif %}">
+                                    {{ member.get_role_display }}
+                                </span>
+                            </td>
+                            <td class="py-3">
+                                {% if member.is_active %}
+                                <span class="text-emerald-600 text-xs font-medium">Actif</span>
+                                {% else %}
+                                <span class="text-red-500 text-xs font-medium">Inactif</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 text-slate-400">{{ member.date_joined|date:"d/m/Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Diffusion Globale | CURSUS ACADEMIA Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-10">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-5">
+                <div
+                    class="w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-3xl shadow-xl">
+                    <i data-lucide="megaphone"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tight">Diffusion Globale</h1>
+                    <p class="text-slate-500 font-medium tracking-tight">Gérez les annonces système et alertes ciblées.
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'core_admin:dashboard' %}" class="btn btn-outline flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> DASHBOARD
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <!-- Left: Creation Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-[2rem] border border-blue-50 shadow-sm p-8 sticky top-10">
+                    <h2 class="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="text-primary"></i> Nouvelle Annonce
+                    </h2>
+
+                    <form action="{% url 'core_admin:admin_broadcast' %}" method="POST" class="space-y-4">
+                        {% csrf_token %}
+                        <div>
+                            <label
+                                class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Titre</label>
+                            <input type="text" name="title" placeholder="Ex: Maintenance système..." required
+                                class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none">
+                        </div>
+
+                        <div>
+                            <label
+                                class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Message</label>
+                            <textarea name="content" placeholder="Détails de l'annonce..." rows="4" required
+                                class="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label
+                                    class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Niveau</label>
+                                <select name="level"
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none">
+                                    <option value="info">💬 Info</option>
+                                    <option value="warning">⚠️ Alerte</option>
+                                    <option value="danger">🚨 Urgent</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Destinataires</label>
+                                <select name="target"
+                                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none">
+                                    <option value="all">🌍 Tous</option>
+                                    <option value="student">🎓 Étudiants</option>
+                                    <option value="teacher">👨‍🏫 Profs</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-4 bg-primary text-white font-black text-xs uppercase tracking-widest rounded-xl hover:scale-[1.02] transition-all shadow-lg shadow-primary/20 mt-4">
+                            Lancer la diffusion
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Past Announcements -->
+            <div class="lg:col-span-2 space-y-6">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2 px-2">
+                    <i data-lucide="history" class="text-slate-400"></i> Historique des diffusions
+                </h2>
+
+                <div class="space-y-4">
+                    {% for ann in announcements %}
+                    <div
+                        class="bg-white p-6 rounded-[2rem] border border-blue-50 shadow-sm flex items-center justify-between group">
+                        <div class="flex items-center gap-5">
+                            <div
+                                class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm 
+                                {% if ann.level == 'danger' %}bg-rose-50 text-rose-500{% elif ann.level == 'warning' %}bg-amber-50 text-amber-500{% else %}bg-blue-50 text-blue-500{% endif %}">
+                                <i data-lucide="{% if ann.level == 'danger' %}alert-octagon{% elif ann.level == 'warning' %}alert-triangle{% else %}info{% endif %}"
+                                    class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-3 mb-1">
+                                    <h4 class="font-black text-slate-900">{{ ann.title }}</h4>
+                                    <span
+                                        class="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+                                        {{ ann.get_target_role_display }}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-slate-500 leading-relaxed max-w-lg">{{ ann.content }}</p>
+                                <p class="text-[10px] text-slate-400 font-bold mt-2 uppercase tracking-tight">Diffusé le
+                                    {{ ann.created_at|date:"d F Y à H:i" }} par {{ ann.author.get_full_name }}</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'core_admin:delete_announcement' ann.id %}"
+                            onclick="return confirm('Supprimer cette annonce ?')"
+                            class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 hover:bg-rose-50 hover:text-rose-500 transition-all opacity-0 group-hover:opacity-100">
+                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-20 bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                        <i data-lucide="megaphone-off" class="w-12 h-12 text-slate-200 mx-auto mb-4"></i>
+                        <p class="text-slate-400 font-bold">Aucune diffusion enregistrée.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

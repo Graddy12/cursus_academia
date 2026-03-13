@@ -1,0 +1,204 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Modifier mon Profil | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-12">
+        <a href="{% url 'users:profile' %}"
+            class="inline-flex items-center gap-2 text-sm font-black text-slate-400 hover:text-primary transition-all mb-4">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> RETOUR AU PROFIL
+        </a>
+        <h1 class="text-4xl font-black text-slate-900">Paramètres du Profil</h1>
+        <p class="text-slate-500 font-medium">Mettez à jour vos informations personnelles et sociales.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+
+        <!-- General Info Section -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-8 border-b border-slate-50 bg-slate-50/50">
+                <h2 class="font-black text-slate-900 flex items-center gap-2 uppercase tracking-widest text-xs">
+                    <i data-lucide="user" class="w-4 h-4 text-primary"></i> Informations Générales
+                </h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <!-- Avatar Upload -->
+                <div class="flex flex-col md:flex-row items-center gap-8 mb-8 pb-8 border-b border-slate-50">
+                    <div id="avatar-container"
+                        class="w-32 h-32 rounded-3xl bg-slate-100 overflow-hidden relative group border-4 border-transparent transition-all">
+                        <img id="avatar-preview" src="{% if user.avatar %}{{ user.avatar.url }}{% endif %}" alt="Avatar"
+                            class="w-full h-full object-cover {% if not user.avatar %}hidden{% endif %}">
+                        {% if not user.avatar %}
+                        <div id="avatar-placeholder"
+                            class="w-full h-full flex items-center justify-center text-slate-300">
+                            <i data-lucide="camera" class="w-10 h-10"></i>
+                        </div>
+                        {% endif %}
+                        <div id="avatar-success"
+                            class="absolute inset-0 bg-emerald-500/20 backdrop-blur-[2px] hidden flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-12 h-12 text-emerald-600"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-black text-slate-900 mb-2">Photo de profil</label>
+                        <input type="file" name="avatar" id="avatar-input" class="block w-full text-sm text-slate-500
+                            file:mr-4 file:py-2 file:px-4
+                            file:rounded-full file:border-0
+                            file:text-xs file:font-black
+                            file:bg-primary/10 file:text-primary
+                            hover:file:bg-primary/20 transition-all cursor-pointer">
+                        <p class="text-[10px] text-slate-400 mt-2 italic">Format recommandé : Carré, JPG ou PNG (Max
+                            5Mo).</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label
+                            class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Prénom</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Nom de
+                            famille</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all">
+                    </div>
+                </div>
+
+                {% if user.role == 'student' %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Ma
+                            Promotion</label>
+                        <select name="promotion"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all">
+                            <option value="">Sélectionnez votre promotion</option>
+                            {% for promo in promotions %}
+                            <option value="{{ promo.id }}"
+                                {% if user.student_profile.promotion == promo %}selected{% endif %}>{{ promo.name }} —
+                                {{ promo.academic_year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Année
+                            d'entrée</label>
+                        <input type="number" name="enrollment_year"
+                            value="{{ user.student_profile.enrollment_year|default:2024 }}"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                            placeholder="Ex : 2024">
+                    </div>
+                </div>
+                {% elif user.role == 'teacher' %}
+                <div>
+                    <label
+                        class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Spécialisation</label>
+                    <input type="text" name="specialization" value="{{ user.teacher_profile.specialization }}"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                        placeholder="Ex : Programmation Web, IA, Réseaux...">
+                </div>
+                {% endif %}
+
+                <div>
+                    <label
+                        class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Biographie</label>
+                    <textarea name="bio" rows="4"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                        placeholder="Dites-en un peu plus sur vous...">{{ user.bio }}</textarea>
+                </div>
+
+                <div>
+                    <label
+                        class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Téléphone</label>
+                    <input type="text" name="phone" value="{{ user.phone }}"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                        placeholder="+243 ...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Section -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-8 border-b border-slate-50 bg-slate-50/50">
+                <h2 class="font-black text-slate-900 flex items-center gap-2 uppercase tracking-widest text-xs">
+                    <i data-lucide="share-2" class="w-4 h-4 text-indigo-500"></i> Liens Sociaux
+                </h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div>
+                    <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Site Web
+                        (Portfolio)</label>
+                    <div class="relative">
+                        <i data-lucide="link" class="absolute left-4 top-3.5 w-4 h-4 text-slate-300"></i>
+                        <input type="url" name="website" value="{{ user.website }}"
+                            class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                            placeholder="https://...">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label
+                            class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">LinkedIn</label>
+                        <div class="relative">
+                            <i data-lucide="linkedin" class="absolute left-4 top-3.5 w-4 h-4 text-slate-300"></i>
+                            <input type="url" name="linkedin" value="{{ user.linkedin }}"
+                                class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                                placeholder="Lien profil LinkedIn">
+                        </div>
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">GitHub</label>
+                        <div class="relative">
+                            <i data-lucide="github" class="absolute left-4 top-3.5 w-4 h-4 text-slate-300"></i>
+                            <input type="url" name="github" value="{{ user.github }}"
+                                class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
+                                placeholder="Lien profil GitHub">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-4">
+            <a href="{% url 'users:profile' %}"
+                class="px-8 py-4 bg-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-200 transition-all text-sm uppercase tracking-widest">Annuler</a>
+            <button type="submit"
+                class="px-12 py-4 bg-primary text-white font-black rounded-2xl hover:scale-105 transition-all shadow-xl shadow-primary/20 text-sm uppercase tracking-widest">Enregistrer
+                les modifications</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('avatar-input').addEventListener('change', function (e) {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const preview = document.getElementById('avatar-preview');
+                const placeholder = document.getElementById('avatar-placeholder');
+                const success = document.getElementById('avatar-success');
+                const container = document.getElementById('avatar-container');
+
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+
+                // Effet de validation vert
+                success.classList.remove('hidden');
+                container.classList.add('border-emerald-500');
+
+                // On cache l'icône de succès après 2 secondes mais on laisse le bord vert
+                setTimeout(() => {
+                    success.classList.add('hidden');
+                }, 2000);
+            }
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+</script>
+{% endblock %}

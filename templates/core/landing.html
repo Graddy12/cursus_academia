@@ -1,0 +1,208 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block title %}CURSUS ACADEMIA | L'Excellence Académique Augmentée{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden bg-white">
+    <!-- Sophisticated Background -->
+    <div class="absolute top-0 left-0 w-full h-full -z-10 pointer-events-none">
+        <div
+            class="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[150px] animate-pulse">
+        </div>
+        <div class="absolute bottom-[-5%] left-[-5%] w-[500px] h-[500px] bg-secondary/10 rounded-full blur-[120px]">
+        </div>
+        <div class="absolute inset-0 opacity-[0.03]"
+            style="background-image: radial-gradient(#0047AB 1px, transparent 1px); background-size: 40px 40px;"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-32 flex flex-col items-center text-center">
+        <img src="{% static 'images/logo.png' %}" alt="CURSUS ACADEMIA" class="h-28 w-28 mb-8 animate-fade-in drop-shadow-xl">
+
+        <div
+            class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-slate-900 text-white text-[11px] font-black uppercase tracking-[0.2em] mb-10 shadow-xl shadow-slate-200 animate-fade-in-up">
+            <span class="flex h-2 w-2 rounded-full bg-secondary animate-ping"></span>
+            NOUVELLE SESSION D'EXAMENS : MARS 2026
+        </div>
+
+        <h1
+            class="text-6xl md:text-8xl font-black tracking-tight text-slate-900 mb-8 leading-[0.95] animate-fade-in text-balance">
+            L'Éducation <br />
+            <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-indigo-600 to-primary">Propulsée</span>
+        </h1>
+
+        <p class="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+            Découvrez <span class="text-slate-900 font-bold">CURSUS ACADEMIA</span>, l'écosystème numérique où l'apprentissage
+            devient une expérience collaborative, immersive et sans frontières.
+        </p>
+
+        <div
+            class="flex flex-col sm:flex-row items-center justify-center gap-6 w-full max-w-lg mb-20 animate-fade-in-up">
+            {% if not user.is_authenticated %}
+            <a href="{% url 'users:register' %}"
+                class="w-full sm:w-auto px-12 py-5 bg-primary text-white font-black text-sm uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/30 hover:bg-primary-dark hover:-translate-y-1 transition-all">
+                Démarrer l'aventure
+            </a>
+            <a href="{% url 'users:login' %}"
+                class="w-full sm:w-auto px-12 py-5 bg-white text-slate-900 border-2 border-slate-100 font-black text-sm uppercase tracking-widest rounded-2xl hover:border-primary/20 transition-all">
+                Connexion
+            </a>
+            {% else %}
+            <a href="{% url 'core:dashboard' %}"
+                class="w-full sm:w-auto px-12 py-5 bg-primary text-white font-black text-sm uppercase tracking-widest rounded-2xl shadow-2xl shadow-primary/30 hover:bg-primary-dark hover:-translate-y-1 transition-all">
+                Accéder au Dashboard
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Dashboard Preview Cards (Floaters) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl animate-fade-in">
+            <div
+                class="p-6 bg-white rounded-3xl shadow-xl border border-slate-50 transform -rotate-2 hover:rotate-0 transition-all cursor-default group">
+                <i data-lucide="book-open"
+                    class="w-8 h-8 text-primary mb-4 group-hover:scale-110 transition-transform"></i>
+                <h4 class="font-black text-slate-900 text-sm">COURS LIVE</h4>
+                <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">24 Sessions Actives</p>
+            </div>
+            <div
+                class="p-6 bg-white rounded-3xl shadow-xl border border-slate-50 transform rotate-2 translate-y-8 hover:rotate-0 hover:translate-y-0 transition-all cursor-default group">
+                <i data-lucide="terminal"
+                    class="w-8 h-8 text-secondary mb-4 group-hover:scale-110 transition-transform"></i>
+                <h4 class="font-black text-slate-900 text-sm">LABO & TP</h4>
+                <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Soumission & Feedback</p>
+            </div>
+            <div
+                class="p-6 bg-white rounded-3xl shadow-xl border border-slate-50 transform -rotate-3 hover:rotate-0 transition-all cursor-default group">
+                <i data-lucide="zap" class="w-8 h-8 text-amber-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                <h4 class="font-black text-slate-900 text-sm">QUIZZ RAPIDES</h4>
+                <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Évaluation Flash</p>
+            </div>
+            <div
+                class="p-6 bg-white rounded-3xl shadow-xl border border-slate-50 transform rotate-3 translate-y-8 hover:rotate-0 hover:translate-y-0 transition-all cursor-default group">
+                <i data-lucide="code"
+                    class="w-8 h-8 text-indigo-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                <h4 class="font-black text-slate-900 text-sm">PROJETS OPEN</h4>
+                <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Showcase Etudiant</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why UWB Section -->
+    <section class="py-32 bg-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10"
+            style="background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl md:text-5xl font-black mb-6 uppercase italic">L'avenir se construit ici.</h2>
+                <div class="w-24 h-1.5 bg-secondary mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div
+                    class="flex flex-col items-center text-center p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all">
+                    <div class="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mb-8">
+                        <i data-lucide="shield-check" class="w-10 h-10 text-primary"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-4 uppercase tracking-tighter">Sécurité & Intégrité</h3>
+                    <p class="text-slate-400 leading-relaxed italic text-sm">Des protocoles d'examen stricts et une
+                        protection totale de vos données académiques avec chiffrement de bout en bout.</p>
+                </div>
+                <div
+                    class="flex flex-col items-center text-center p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all">
+                    <div class="w-20 h-20 rounded-full bg-secondary/20 flex items-center justify-center mb-8">
+                        <i data-lucide="cpu" class="w-10 h-10 text-secondary"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-4 uppercase tracking-tighter">Assistance IA</h3>
+                    <p class="text-slate-400 leading-relaxed italic text-sm">Outil intelligent pour l'aide à la
+                        correction de TP et l'analyse de code, offrant une aide pédagogique personnalisée à chaque
+                        étudiant.</p>
+                </div>
+                <div
+                    class="flex flex-col items-center text-center p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all">
+                    <div class="w-20 h-20 rounded-full bg-emerald-500/20 flex items-center justify-center mb-8">
+                        <i data-lucide="users-2" class="w-10 h-10 text-emerald-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-4 uppercase tracking-tighter">Synergie CURSUS ACADEMIA</h3>
+                    <p class="text-slate-400 leading-relaxed italic text-sm">Un espace d'entraide entre étudiants de la
+                        Faculté Info & IA pour partager vos projets ZIP et collaborer localement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="py-32 bg-white relative">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="inline-block p-4 rounded-3xl bg-slate-50 mb-12 transform -rotate-1">
+                <p class="text-xl md:text-2xl font-black text-slate-900 italic">« L'excellence n'est pas un acte, mais
+                    une habitude. »</p>
+                <p class="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-2">— Aristote</p>
+            </div>
+
+            <h2 class="text-5xl font-black text-slate-900 mb-8 italic uppercase tracking-tighter">Prêt à réinventer
+                votre futur ?</h2>
+            <p class="text-xl text-slate-500 mb-12 font-medium">Inscrivez-vous aujourd'hui et rejoignez la communauté
+                académique la plus dynamique.</p>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'users:register' %}"
+                class="px-16 py-6 bg-secondary text-white font-black text-lg rounded-[2rem] shadow-2xl shadow-secondary/40 hover:scale-110 transition-all inline-block uppercase tracking-widest">
+                Créer mon compte maintenant
+            </a>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<style>
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes gradient {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-fade-in {
+        animation: fade-in 1.5s ease-out forwards;
+    }
+
+    .animate-gradient {
+        background-size: 200% 200%;
+        animation: gradient 6s ease infinite;
+    }
+</style>
+{% endblock %}

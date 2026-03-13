@@ -1,0 +1,230 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Admin : {{ system_settings.maintenance_mode|yesno:"Maintenance,Opérationnel" }} |
+CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="animate-fade-in space-y-8">
+
+        <!-- Header & Global Tools -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-6">
+                <div
+                    class="w-20 h-20 rounded-3xl bg-primary text-white flex items-center justify-center text-4xl shadow-lg shadow-primary/20">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tight">Console d'Administration</h1>
+                    <p class="text-slate-500 font-medium tracking-tight">Gestion experte du système CURSUS ACADEMIA</p>
+                </div>
+            </div>
+
+            <!-- Global Search Bar -->
+            <form action="{% url 'core_admin:admin_search' %}" method="GET" class="relative group">
+                <input type="text" name="q" placeholder="Chercher un étudiant, prof ou classe..."
+                    class="w-full md:w-80 pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none">
+                <i data-lucide="search"
+                    class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300 group-focus-within:text-primary transition-colors"></i>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Left Column: Navigation & Maintenance -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Navigation Menu -->
+                <div class="bg-white rounded-[2rem] border border-blue-50 shadow-sm p-6">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 px-2">Pilotage</h3>
+                    <div class="space-y-1">
+                        <a href="{% url 'core_admin:admin_users' %}"
+                            class="flex items-center gap-3 p-4 rounded-2xl hover:bg-blue-50 text-slate-600 hover:text-primary font-bold text-sm transition-all group">
+                            <i data-lucide="users" class="w-5 h-5 opacity-40 group-hover:opacity-100"></i> Utilisateurs
+                        </a>
+                        <a href="{% url 'core_admin:admin_classes' %}"
+                            class="flex items-center gap-3 p-4 rounded-2xl hover:bg-blue-50 text-slate-600 hover:text-primary font-bold text-sm transition-all group">
+                            <i data-lucide="school" class="w-5 h-5 opacity-40 group-hover:opacity-100"></i> Classes
+                        </a>
+                        <a href="{% url 'core_admin:admin_exams' %}"
+                            class="flex items-center gap-3 p-4 rounded-2xl hover:bg-blue-50 text-slate-600 hover:text-primary font-bold text-sm transition-all group">
+                            <i data-lucide="pen-tool" class="w-5 h-5 opacity-40 group-hover:opacity-100"></i> Examens
+                        </a>
+                        <a href="{% url 'core_admin:admin_academic' %}"
+                            class="flex items-center gap-3 p-4 rounded-2xl hover:bg-blue-50 text-slate-600 hover:text-primary font-bold text-sm transition-all group">
+                            <i data-lucide="building-2" class="w-5 h-5 opacity-40 group-hover:opacity-100"></i>
+                            Académique
+                        </a>
+                        <div class="pt-4 mt-4 border-t border-slate-50">
+                            <a href="/admin/"
+                                class="flex items-center gap-3 p-4 rounded-2xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-black text-[11px] uppercase tracking-wider transition-all group">
+                                <i data-lucide="database" class="w-4 h-4 opacity-70"></i> Backend Django
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maintenance Mode Toggle -->
+                <div
+                    class="{% if system_settings.maintenance_mode %}bg-rose-50 border-rose-100{% else %}bg-emerald-50 border-emerald-100{% endif %} border-2 rounded-[2rem] p-8 transition-all">
+                    <div class="flex items-center justify-between mb-6">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center {% if system_settings.maintenance_mode %}text-rose-500{% else %}text-emerald-500{% endif %} shadow-sm">
+                            <i data-lucide="{% if system_settings.maintenance_mode %}power-off{% else %}zap{% endif %}"
+                                class="w-6 h-6"></i>
+                        </div>
+                        <span
+                            class="text-[9px] font-black uppercase tracking-widest {% if system_settings.maintenance_mode %}text-rose-600{% else %}text-emerald-600{% endif %}">SÉCURITÉ</span>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-900 mb-2">Maintenance</h3>
+                    <p class="text-xs text-slate-500 font-medium mb-6 leading-relaxed">
+                        {% if system_settings.maintenance_mode %}
+                        Le système est verrouillé pour tout le monde sauf les administrateurs.
+                        {% else %}
+                        Le système est ouvert et opérationnel pour tous les utilisateurs.
+                        {% endif %}
+                    </p>
+                    <form action="{% url 'core_admin:toggle_maintenance' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full py-3 rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all shadow-lg
+                            {% if system_settings.maintenance_mode %}bg-rose-600 text-white shadow-rose-200 hover:bg-rose-700{% else %}bg-white text-emerald-600 border border-emerald-200 hover:bg-emerald-600 hover:text-white shadow-emerald-100{% endif %}">
+                            {{ system_settings.maintenance_mode|yesno:"REMETTRE EN LIGNE,ACTIVER MAINTENANCE" }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Middle Columns: Module Links & Activity -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Quick Modules Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <a href="{% url 'core_admin:admin_broadcast' %}"
+                        class="bg-slate-900 rounded-[2rem] p-8 text-white shadow-xl shadow-slate-900/20 group hover:scale-[1.02] transition-all relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform">
+                            <i data-lucide="megaphone" class="w-32 h-32"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-6">
+                                <i data-lucide="megaphone" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl font-black mb-2">Diffusion Globale</h3>
+                            <p class="text-xs text-slate-400 font-medium">Alertes ciblées Étudiants / Profs</p>
+                        </div>
+                    </a>
+
+                    <div
+                        class="bg-white rounded-[2rem] border border-blue-50 shadow-sm p-8 flex flex-col justify-between">
+                        <div>
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
+                                <i data-lucide="search" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="text-xl font-black text-slate-900 mb-2">Recherche Experte</h3>
+                            <p class="text-xs text-slate-400 font-medium">Filtres avancés par rôle</p>
+                        </div>
+                        <div class="mt-6 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Moteur
+                                Actif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Feed -->
+                <div class="bg-white rounded-[2rem] border border-blue-50 shadow-sm overflow-hidden">
+                    <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+                        <h2 class="text-lg font-black text-slate-900 flex items-center gap-3">
+                            <i data-lucide="activity" class="text-emerald-500"></i> Audit Récent
+                        </h2>
+                        <a href="{% url 'core_admin:admin_logs' %}"
+                            class="text-xs font-black text-primary uppercase tracking-widest hover:underline">Tout
+                            voir</a>
+                    </div>
+                    <div class="divide-y divide-slate-50">
+                        {% for log in recent_logs %}
+                        <div class="p-6 flex items-center justify-between hover:bg-slate-50 transition-all">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
+                                    <i data-lucide="{% if 'DELETE' in log.action_type %}trash-2{% elif 'USER' in log.action_type %}user{% else %}settings{% endif %}"
+                                        class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">{{ log.description|truncatechars:60 }}
+                                    </p>
+                                    <p class="text-[10px] text-slate-400 font-medium">Par {{ log.actor.get_full_name }}
+                                        • {{ log.timestamp|timesince }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats & Recent Announcements -->
+            <div class="lg:col-span-1 space-y-8">
+                <!-- Mini Stats Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm">
+                        <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Utilisateurs
+                        </div>
+                        <div class="text-2xl font-black text-primary">{{ stats.total_users }}</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm">
+                        <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Profs</div>
+                        <div class="text-2xl font-black text-indigo-500">{{ stats.total_teachers }}</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm">
+                        <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Classes</div>
+                        <div class="text-2xl font-black text-slate-900">{{ stats.total_classes }}</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-blue-50 shadow-sm">
+                        <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Examens</div>
+                        <div class="text-2xl font-black text-amber-500">{{ stats.total_exams }}</div>
+                    </div>
+                </div>
+
+                <!-- Last Broadcasts -->
+                <div class="bg-white rounded-[2rem] border border-blue-50 shadow-sm p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-slate-400"></i> Historique Flash
+                        </h3>
+                        <a href="{% url 'core_admin:admin_broadcast' %}"
+                            class="text-[9px] font-black text-primary uppercase hover:underline">Gérer</a>
+                    </div>
+                    <div class="space-y-4">
+                        {% for broadcast in system_announcements %}
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 relative group">
+                            <h4 class="text-xs font-bold text-slate-900 truncate">{{ broadcast.title }}</h4>
+                            <p class="text-[10px] text-slate-400 mt-1">{{ broadcast.created_at|date:"d M H:i" }}</p>
+                            <div
+                                class="absolute top-2 right-2 w-2 h-2 rounded-full
+                                {% if broadcast.level == 'danger' %}bg-rose-500{% elif broadcast.level == 'warning' %}bg-amber-500{% else %}bg-blue-500{% endif %}">
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-center text-slate-400 text-xs italic py-10">Aucun historique.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Expert Exports -->
+                <div class="bg-blue-600 rounded-[2rem] p-8 text-white shadow-xl shadow-blue-500/20">
+                    <h3 class="text-sm font-black uppercase tracking-widest mb-6 opacity-60">Export Experts</h3>
+                    <div class="space-y-3">
+                        <a href="{% url 'core_admin:export_users' 'all' %}"
+                            class="flex items-center gap-3 p-4 rounded-2xl bg-white/10 hover:bg-white/20 transition-all font-bold text-xs">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i> CSV Utilisateurs
+                        </a>
+                        <a href="{% url 'core_admin:export_classes_pdf' %}"
+                            class="flex items-center gap-3 p-4 rounded-2xl bg-white/10 hover:bg-white/20 transition-all font-bold text-xs">
+                            <i data-lucide="file-text" class="w-5 h-5"></i> Catalogue PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

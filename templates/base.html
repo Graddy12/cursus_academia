@@ -1,0 +1,135 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CURSUS ACADEMIA | Plateforme Académique{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#0047AB',
+                            dark: '#003380',
+                            light: '#dbeafe',
+                        },
+                        secondary: {
+                            DEFAULT: '#EE2737',
+                            dark: '#c41e2b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS (Keep for existing components if needed) -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .animate-gradient {
+            background-size: 200% 200%;
+            animation: gradient 8s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="min-h-screen flex flex-col text-slate-900">
+    <!-- Navbar -->
+    {% include 'partials/navbar.html' %}
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% if messages %}
+        <div class="fixed top-24 right-6 z-50 flex flex-col gap-3 max-w-md">
+            {% for message in messages %}
+            <div class="p-4 rounded-xl shadow-lg border-l-4 glass flex items-center gap-3 animate-fade-in
+                {% if message.tags == 'success' %} border-emerald-500 bg-emerald-50/90 text-emerald-800
+                {% elif message.tags == 'warning' %} border-amber-500 bg-amber-50/90 text-amber-800
+                {% elif message.tags == 'error' %} border-red-500 bg-red-50/90 text-red-800
+                {% else %} border-blue-500 bg-blue-50/90 text-blue-800 {% endif %}">
+                <span class="text-xl flex items-center justify-center w-6 h-6">
+                    {% if message.tags == 'success' %}<i data-lucide="check-circle" class="w-5 h-5"></i>{% elif message.tags == 'error' %}<i data-lucide="x-circle" class="w-5 h-5"></i>{% else %}<i data-lucide="info" class="w-5 h-5"></i>{% endif %}
+                </span>
+                <p class="font-medium">{{ message }}</p>
+                <button onclick="this.parentElement.remove()"
+                    class="ml-auto opacity-50 hover:opacity-100 transition-opacity"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-slate-400 text-sm">
+            <div class="flex items-center gap-2">
+                <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-8 w-8 rounded-full">
+                <span class="font-bold text-slate-600">CURSUS ACADEMIA</span>
+                <span>&copy; {% now "Y" %}</span>
+            </div>
+            <div class="flex gap-6">
+                <a href="{% url 'projects:project_list' %}" class="hover:text-primary transition-colors">Projets</a>
+                <a href="#" class="hover:text-primary transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

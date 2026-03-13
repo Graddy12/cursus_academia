@@ -1,0 +1,79 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Mes Classes | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex justify-between items-center mb-12">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 mb-2">Mes Classes</h1>
+            <p class="text-slate-500 font-medium">Gérez vos inscriptions et accédez à vos contenus de cours.</p>
+        </div>
+        {% if user.role == 'student' %}
+        <a href="{% url 'classes:join' %}"
+            class="px-6 py-3 bg-primary text-white font-black rounded-xl shadow-lg shadow-primary/25 hover:scale-105 transition-all">
+            + Rejoindre une classe
+        </a>
+        {% else %}
+        <a href="{% url 'classes:create' %}"
+            class="px-6 py-3 bg-secondary text-white font-black rounded-xl shadow-lg shadow-secondary/25 hover:scale-105 transition-all">
+            + Créer une classe
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for class in classes %}
+        <div
+            class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all group">
+            <div class="h-3 bg-primary group-hover:bg-secondary transition-colors"></div>
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <div
+                        class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-primary font-black text-xl group-hover:bg-primary group-hover:text-white transition-all">
+                        {{ class.name|slice:":2"|upper }}
+                    </div>
+                    <span
+                        class="px-3 py-1 bg-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest rounded-full">
+                        {% if user.role == 'teacher' %}{{ class.students.count }} Étudiants{% else %}Actif{% endif %}
+                    </span>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 mb-2">{{ class.name }}</h3>
+                <p class="text-sm text-slate-400 mb-8 line-clamp-2">{{ class.description|default:"Aucune description."
+                    }}</p>
+
+                <div class="flex items-center justify-between pt-6 border-t border-slate-50">
+                    <div class="flex items-center gap-2">
+                        <div
+                            class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold">
+                            {{ class.teacher.first_name|slice:":1" }}{{ class.teacher.last_name|slice:":1" }}
+                        </div>
+                        <span class="text-xs font-bold text-slate-600">Prof. {{ class.teacher.last_name }}</span>
+                    </div>
+                    <a href="{% url 'classes:detail' class.id %}"
+                        class="text-primary font-black text-sm hover:underline flex items-center gap-1">
+                        Accéder <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-20 bg-white rounded-3xl border-2 border-dashed border-slate-100 text-center">
+            <div
+                class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mx-auto mb-6">
+                <i data-lucide="book-open" class="w-10 h-10"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Aucune classe trouvée</h3>
+            <p class="text-slate-400 text-sm mb-8">Commencez par rejoindre ou créer votre première classe.</p>
+            {% if user.role == 'student' %}
+            <a href="{% url 'classes:join' %}"
+                class="px-8 py-3 bg-primary text-white font-black rounded-xl shadow-lg">Rejoindre maintenant</a>
+            {% else %}
+            <a href="{% url 'classes:create' %}"
+                class="px-8 py-3 bg-secondary text-white font-black rounded-xl shadow-lg">Créer maintenant</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

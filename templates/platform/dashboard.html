@@ -1,0 +1,135 @@
+﻿{% extends "base.html" %}
+
+{% block title %}CURSUS ACADEMIA Platform — Administration{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white py-8 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center font-black text-lg">F</div>
+                <h1 class="text-2xl font-black">CURSUS ACADEMIA Platform Admin</h1>
+            </div>
+            <p class="text-slate-400">Vue d'ensemble de la plateforme SaaS</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 -mt-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-8">
+            <div class="bg-white rounded-xl shadow p-5 border border-slate-100">
+                <p class="text-sm text-slate-500 mb-1">Organisations</p>
+                <p class="text-3xl font-black">{{ stats.total_organizations }}</p>
+                <p class="text-xs text-emerald-600 mt-1">+{{ stats.new_orgs_30d }} ce mois</p>
+            </div>
+            <div class="bg-white rounded-xl shadow p-5 border border-slate-100">
+                <p class="text-sm text-slate-500 mb-1">Utilisateurs</p>
+                <p class="text-3xl font-black">{{ stats.total_users }}</p>
+                <p class="text-xs text-emerald-600 mt-1">+{{ stats.new_users_30d }} ce mois</p>
+            </div>
+            <div class="bg-white rounded-xl shadow p-5 border border-slate-100">
+                <p class="text-sm text-slate-500 mb-1">Abonnements actifs</p>
+                <p class="text-3xl font-black">{{ stats.active_subscriptions }}</p>
+            </div>
+            <div class="bg-white rounded-xl shadow p-5 border border-slate-100">
+                <p class="text-sm text-slate-500 mb-1">Essais en cours</p>
+                <p class="text-3xl font-black text-blue-600">{{ stats.trial_subscriptions }}</p>
+            </div>
+            <div class="bg-white rounded-xl shadow p-5 border border-slate-100">
+                <p class="text-sm text-slate-500 mb-1">Classes</p>
+                <p class="text-3xl font-black">{{ stats.total_classes }}</p>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8 mb-8">
+            <!-- Répartition par plan -->
+            <div class="bg-white rounded-xl shadow border border-slate-100 p-6">
+                <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-5 h-5 text-primary"></i>
+                    Répartition par plan
+                </h2>
+                <div class="space-y-3">
+                    {% for plan in plan_distribution %}
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium">{{ plan.name }}</span>
+                        <span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-bold">{{ plan.sub_count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Dernières inscriptions -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow border border-slate-100 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-lg flex items-center gap-2">
+                        <i data-lucide="building-2" class="w-5 h-5 text-primary"></i>
+                        Dernières organisations
+                    </h2>
+                    <a href="{% url 'platform:organizations' %}" class="text-primary text-sm font-semibold hover:underline">Voir tout</a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-slate-500">
+                                <th class="pb-3 text-left font-medium">Organisation</th>
+                                <th class="pb-3 text-left font-medium">Pays</th>
+                                <th class="pb-3 text-left font-medium">Membres</th>
+                                <th class="pb-3 text-left font-medium">Statut</th>
+                                <th class="pb-3 text-left font-medium">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            {% for org in recent_orgs %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 font-semibold">
+                                    <a href="{% url 'platform:organization_detail' org.id %}" class="hover:text-primary">{{ org.name }}</a>
+                                </td>
+                                <td class="py-3 text-slate-500">{{ org.country|default:"—" }}</td>
+                                <td class="py-3">{{ org.user_count }}</td>
+                                <td class="py-3">
+                                    {% if org.is_verified %}
+                                    <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">Vérifiée</span>
+                                    {% else %}
+                                    <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-semibold">En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 text-slate-400">{{ org.created_at|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick links -->
+        <div class="grid md:grid-cols-4 gap-4 mb-8">
+            <a href="{% url 'platform:organizations' %}" class="bg-white rounded-xl shadow border border-slate-100 p-5 hover:shadow-lg hover:border-primary/20 transition flex items-center gap-3">
+                <div class="w-10 h-10 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+                <span class="font-semibold">Organisations</span>
+            </a>
+            <a href="{% url 'platform:users' %}" class="bg-white rounded-xl shadow border border-slate-100 p-5 hover:shadow-lg hover:border-primary/20 transition flex items-center gap-3">
+                <div class="w-10 h-10 bg-violet-50 text-violet-600 rounded-lg flex items-center justify-center">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <span class="font-semibold">Utilisateurs</span>
+            </a>
+            <a href="{% url 'platform:plans' %}" class="bg-white rounded-xl shadow border border-slate-100 p-5 hover:shadow-lg hover:border-primary/20 transition flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                </div>
+                <span class="font-semibold">Plans</span>
+            </a>
+            <a href="{% url 'platform:subscriptions' %}" class="bg-white rounded-xl shadow border border-slate-100 p-5 hover:shadow-lg hover:border-primary/20 transition flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center">
+                    <i data-lucide="receipt" class="w-5 h-5"></i>
+                </div>
+                <span class="font-semibold">Abonnements</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

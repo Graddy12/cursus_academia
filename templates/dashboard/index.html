@@ -1,0 +1,161 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Tableau de Bord | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Bonjour, {{ user.first_name }} 👋</h1>
+        <p class="dashboard-subtitle">Bienvenue sur votre espace académique premium.</p>
+    </div>
+
+    <!-- Section Statistiques Rapides (Prof) -->
+    {% if user.is_teacher %}
+    <div class="dashboard-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2.5rem;">
+        <div class="card stat-card">
+            <div class="stat-number">{{ my_classes.count }}</div>
+            <div class="stat-label">Classes gérées</div>
+        </div>
+        <div class="card stat-card" style="border-top-color: var(--secondary);">
+            <div class="stat-number">{{ to_grade_count }}</div>
+            <div class="stat-label">Rendus à noter</div>
+        </div>
+        <div class="card stat-card" style="border-top-color: var(--success);">
+            <div class="stat-number">{{ my_tps.count }}</div>
+            <div class="stat-label">TP publiés</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-grid">
+        <!-- Mes Classes -->
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 class="card-title"><i data-lucide="building-2" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i> Mes Classes</h2>
+                {% if user.is_teacher %}
+                <a href="{% url 'classes:create' %}" class="btn btn-primary"
+                    style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">+ Créer</a>
+                {% else %}
+                <a href="{% url 'classes:join' %}" class="btn btn-primary"
+                    style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Rejoindre</a>
+                {% endif %}
+            </div>
+
+            {% if my_classes %}
+            <ul class="link-list">
+                {% for class in my_classes %}
+                <li
+                    style="padding: 1rem; background: var(--bg); border-radius: var(--radius-sm); border-left: 4px solid var(--primary); margin-bottom: 0.8rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <a href="{% url 'classes:detail' class.id %}" style="font-weight: 700;">{{ class.name }}</a>
+                            {% if user.is_student %}
+                            <small style="display: block; color: var(--muted);">Prof. {{ class.teacher.get_full_name
+                                }}</small>
+                            {% endif %}
+                        </div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--muted);">{{ class.students.count }} <i data-lucide="users" class="w-4 h-4 inline" style="margin-left: 0.3rem;"></i></span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty" style="text-align: center; padding: 2rem;">
+                {% if user.is_teacher %}Vous n'avez pas encore créé de classe.{% else %}Vous n'êtes inscrit dans aucune
+                classe.{% endif %}
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Travaux Pratiques / Rendus -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">{% if user.is_teacher %}<i data-lucide="files" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Derniers TP publiés{% else %}<i data-lucide="hourglass" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>TP en attente{% endif
+                    %}</h2>
+            </div>
+
+            {% if user.is_teacher %}
+            {% if my_tps %}
+            <ul class="link-list">
+                {% for tp in my_tps %}
+                <li
+                    style="padding: 1rem; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 0.8rem;">
+                    <a href="{% url 'assignments:tp_detail' tp.id %}" style="font-weight: 700;">{{ tp.title }}</a>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.3rem;">
+                        <small style="color: var(--muted);">{{ tp.classroom.name }}</small>
+                        <small style="font-weight: 600; color: var(--secondary);">{{ tp.deadline|date:"d/m" }}</small>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty" style="text-align: center; padding: 2rem;">Aucun TP publié.</p>
+            {% endif %}
+            {% else %}
+            {% if pending_tps %}
+            <ul class="link-list">
+                {% for tp in pending_tps %}
+                <li
+                    style="padding: 1rem; background: #fff5f5; border-radius: var(--radius-sm); border-left: 4px solid var(--secondary); margin-bottom: 0.8rem;">
+                    <a href="{% url 'assignments:tp_detail' tp.id %}"
+                        style="font-weight: 700; color: var(--secondary);">{{ tp.title }}</a>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.3rem;">
+                        <small style="color: var(--muted);">{{ tp.classroom.name }}</small>
+                        <small style="font-weight: 800; color: var(--danger);">J-{{ tp.deadline|timeuntil }}</small>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty" style="text-align: center; padding: 2rem;"><i data-lucide="party-popper" class="w-6 h-6 inline" style="margin-right: 0.5rem;"></i> Félicitations ! Aucun TP en attente.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Examens -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">{% if user.is_teacher %}<i data-lucide="book-open" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Examens publiés{% else %}<i data-lucide="pencil" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Examens à passer{% endif
+                    %}</h2>
+            </div>
+
+            {% if user.is_teacher %}
+            {% if my_exams %}
+            <ul class="link-list">
+                {% for exam in my_exams %}
+                <li
+                    style="padding: 1rem; background: var(--bg); border-radius: var(--radius-sm); margin-bottom: 0.8rem;">
+                    <a href="{% url 'exams:exam_list' %}" style="font-weight: 700;">{{ exam.title }}</a>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.3rem;">
+                        <small style="color: var(--muted);">{{ exam.classroom.name }}</small>
+                        <small style="font-weight: 600; color: var(--primary);">{{ exam.total_duration }} min</small>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty" style="text-align: center; padding: 2rem;">Aucun examen créé.</p>
+            {% endif %}
+            {% else %}
+            {% if pending_exams %}
+            <ul class="link-list">
+                {% for exam in pending_exams %}
+                <li
+                    style="padding: 1rem; background: var(--primary-lt); border-radius: var(--radius-sm); border-left: 4px solid var(--primary); margin-bottom: 0.8rem;">
+                    <a href="{% url 'exams:start' exam.id %}" style="font-weight: 700; color: var(--primary);">{{
+                        exam.title }}</a>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.3rem;">
+                        <small style="color: var(--muted);">{{ exam.classroom.name }}</small>
+                        <small style="font-weight: 800;">{{ exam.total_duration }} MIN</small>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty" style="text-align: center; padding: 2rem;">Aucun examen disponible.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

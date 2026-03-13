@@ -1,0 +1,102 @@
+﻿{% extends "teacher/base.html" %}
+
+{% block title %}Gestion des Classes | CURSUS ACADEMIA{% endblock %}
+{% block page_title %}Gestion des Classes{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Barre d'Actions -->
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-black text-slate-900">{{ classes.count }} classe{{ classes.count|pluralize }}</h2>
+        <a href="{% url 'classes:create' %}"
+            class="flex items-center gap-2 px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            Créer une classe
+        </a>
+    </div>
+
+    <!-- Grille des Classes -->
+    {% if classes %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for class in classes %}
+        <div class="card-tp hover:shadow-lg transition">
+            <!-- En-tête avec couleur -->
+            <div class="h-2 bg-gradient-to-r from-primary to-secondary rounded-t-2xl -m-6 mb-6"></div>
+
+            <div class="mb-6">
+                <h3 class="text-xl font-black text-slate-900 mb-2">{{ class.name }}</h3>
+                <p class="text-sm text-slate-500 line-clamp-2">{{ class.description|default:"Aucune description" }}</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="grid grid-cols-3 gap-4 mb-6 pb-6 border-b border-slate-100">
+                <div class="text-center">
+                    <p class="text-2xl font-black text-primary">{{ class.student_count }}</p>
+                    <p class="text-xs text-slate-500 font-bold">Étudiants</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-black text-green-600">{{ class.tp_count }}</p>
+                    <p class="text-xs text-slate-500 font-bold">TP</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-black text-purple-600">{{ class.exam_count }}</p>
+                    <p class="text-xs text-slate-500 font-bold">Évaluations</p>
+                </div>
+            </div>
+
+            <!-- Code d'Invitation -->
+            <div class="bg-slate-50 rounded-xl p-4 mb-6">
+                <p class="text-xs text-slate-500 font-bold mb-2">Code d'invitation</p>
+                <div class="flex items-center gap-2">
+                    <code class="flex-1 font-mono font-bold text-slate-900 bg-white px-3 py-2 rounded border border-slate-200">
+                        {{ class.invitation_code }}
+                    </code>
+                    <button onclick="copyToClipboard('{{ class.invitation_code }}')"
+                        class="p-2 hover:bg-slate-200 rounded transition">
+                        <i data-lucide="copy" class="w-4 h-4 text-slate-600"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="grid grid-cols-3 gap-2">
+                <a href="{% url 'classes:detail' class.id %}"
+                    class="px-3 py-2 bg-primary/10 text-primary font-bold rounded-lg hover:bg-primary/20 transition text-center text-sm">
+                    <i data-lucide="eye" class="w-4 h-4 inline" style="margin-right: 0.25rem;"></i>
+                    Détails
+                </a>
+                <a href="{% url 'assignments:tp_create' class.id %}"
+                    class="px-3 py-2 bg-green-100 text-green-700 font-bold rounded-lg hover:bg-green-200 transition text-center text-sm">
+                    <i data-lucide="plus" class="w-4 h-4 inline" style="margin-right: 0.25rem;"></i>
+                    Créer TP
+                </a>
+                <a href="{% url 'core:delete_class' class.id %}"
+                    class="px-3 py-2 bg-red-100 text-red-700 font-bold rounded-lg hover:bg-red-200 transition text-center text-sm">
+                    <i data-lucide="trash-2" class="w-4 h-4 inline" style="margin-right: 0.25rem;"></i>
+                    Supprimer
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+        <i data-lucide="inbox" class="w-16 h-16 text-slate-300 mx-auto mb-4"></i>
+        <p class="text-slate-500 font-bold mb-2">Vous n'avez pas encore créé de classe</p>
+        <p class="text-sm text-slate-400 mb-6">Commencez par créer votre première classe</p>
+        <a href="{% url 'classes:create' %}"
+            class="px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-primary-dark transition inline-block">
+            Créer une classe
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Code copié !');
+        });
+    }
+</script>
+{% endblock %}

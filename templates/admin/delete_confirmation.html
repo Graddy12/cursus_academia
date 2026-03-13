@@ -1,0 +1,112 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .delete-card {
+        max-width: 600px;
+        margin: 100px auto;
+        background: white;
+        padding: 4rem;
+        border-radius: 3rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 25px 50px -12px rgba(244, 63, 94, 0.15);
+        text-align: center;
+    }
+
+    .submit-row {
+        background: transparent !important;
+        margin-top: 3rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
+    }
+
+    .cancel-link {
+        color: #64748b !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.1em !important;
+        font-size: 0.7rem !important;
+        text-decoration: none !important;
+    }
+
+    .cancel-link:hover {
+        color: var(--slate-900) !important;
+    }
+
+    input[type=submit] {
+        background: #e11d48 !important;
+        width: 100% !important;
+        padding: 1.25rem !important;
+        border-radius: 1.5rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.1em !important;
+        text-transform: uppercase !important;
+        transition: all 0.3s !important;
+    }
+
+    input[type=submit]:hover {
+        background: #be123c !important;
+        transform: scale(1.02) !important;
+    }
+
+    .objects-list {
+        text-align: left !important;
+        background: #fff1f2 !important;
+        padding: 2rem !important;
+        border-radius: 2rem !important;
+        color: #9f1239 !important;
+        margin: 2rem 0 !important;
+        border: 1px solid #fecdd3 !important;
+    }
+
+    .objects-list ul {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .objects-list li {
+        font-size: 0.8rem !important;
+        font-weight: 700 !important;
+        margin-bottom: 0.5rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="delete-card animate-fade-in">
+        <div
+            class="w-20 h-20 rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-8 shadow-inner">
+            <i data-lucide="trash-2" class="w-10 h-10"></i>
+        </div>
+
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-4">
+            Confirmation de suppression
+        </h1>
+
+        <p class="text-slate-500 font-medium mb-8">
+            Êtes-vous certain de vouloir supprimer l'objet suivant ? Toutes les données liées ci-dessous seront
+            également supprimées.
+        </p>
+
+        <div class="objects-list">
+            <h2 class="text-[10px] font-black uppercase tracking-widest mb-4 opacity-70">Objets impactés :</h2>
+            <ul>{{ deleted_objects|unordered_list }}</ul>
+        </div>
+
+        <form method="post">{% csrf_token %}
+            <div class="submit-row">
+                <input type="submit" value="{% translate "Yes, I’m sure" %}">
+                <a href="#" class="cancel-link" onclick="window.history.back(); return false;">
+                    Annuler l'opération
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{% endblock %}

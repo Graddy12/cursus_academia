@@ -1,0 +1,199 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Mon Profil | CURSUS ACADEMIA{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header / Cover Area -->
+    <div class="relative mb-8">
+        <div
+            class="h-48 md:h-64 bg-gradient-to-r from-primary to-indigo-700 rounded-3xl shadow-lg border border-white/10 overflow-hidden">
+            <div class="absolute inset-0 opacity-20">
+                <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="M0 100 L100 0 L100 100 Z" fill="white"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Profile Picture Overlay -->
+        <div class="absolute -bottom-16 left-8 md:left-12 flex items-end gap-6">
+            <div class="relative">
+                <div class="w-32 h-32 md:w-40 md:h-40 rounded-3xl bg-white p-1.5 shadow-xl border border-slate-100">
+                    <div
+                        class="w-full h-full rounded-2xl bg-slate-50 overflow-hidden flex items-center justify-center border border-slate-100">
+                        {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}"
+                            class="w-full h-full object-cover">
+                        {% else %}
+                        <span class="text-4xl md:text-5xl font-black text-primary">
+                            {{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="absolute bottom-2 right-2 w-6 h-6 bg-emerald-500 border-4 border-white rounded-full"></div>
+            </div>
+
+            <div class="pb-4 hidden md:block">
+                <h1 class="text-3xl font-black text-white drop-shadow-md mb-1">{{ user.get_full_name }}</h1>
+                <p class="text-indigo-100 font-bold flex items-center gap-2">
+                    <span
+                        class="px-3 py-0.5 bg-white/20 backdrop-blur-md rounded-full text-[10px] uppercase tracking-widest border border-white/30">
+                        {{ user.get_role_display }}
+                    </span>
+                    • Membre depuis {{ user.date_joined|date:"M Y" }}
+                </p>
+            </div>
+        </div>
+
+        <div class="absolute bottom-4 right-8 flex gap-3">
+            <a href="{% url 'users:profile_edit' %}"
+                class="px-6 py-2.5 bg-white text-slate-900 font-bold rounded-xl shadow-lg hover:scale-105 transition-all text-sm flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-4 h-4"></i> Modifier Profil
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <div class="mt-20 mb-8 md:hidden">
+        <h1 class="text-2xl font-black text-slate-900 mb-1 text-center">{{ user.get_full_name }}</h1>
+        <p class="text-slate-500 font-bold text-center text-sm mb-4">
+            {{ user.get_role_display }}
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sidebar Info -->
+        <div class="space-y-6">
+            <!-- Bio Card -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                <h3 class="font-black text-slate-900 uppercase tracking-widest text-xs mb-6 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-primary"></i> À propos
+                </h3>
+                <p class="text-slate-600 leading-relaxed text-sm italic">
+                    {% if user.bio %}
+                    "{{ user.bio }}"
+                    {% else %}
+                    Cet utilisateur n'a pas encore ajouté de biographie.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Social/Contact Card -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+                <h3 class="font-black text-slate-900 uppercase tracking-widest text-xs mb-6">Contact & Social</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                        </div>
+                        <span class="font-bold text-slate-600">{{ user.email }}</span>
+                    </div>
+                    {% if user.phone %}
+                    <div class="flex items-center gap-3 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </div>
+                        <span class="font-bold text-slate-600">{{ user.phone }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="pt-4 border-t border-slate-50 flex gap-4">
+                        {% if user.website %}
+                        <a href="{{ user.website }}" target="_blank"
+                            class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-primary/10 hover:text-primary transition-all">
+                            <i data-lucide="globe" class="w-5 h-5"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.linkedin %}
+                        <a href="{{ user.linkedin }}" target="_blank"
+                            class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-blue-600/10 hover:text-blue-600 transition-all">
+                            <i data-lucide="linkedin" class="w-5 h-5"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.github %}
+                        <a href="{{ user.github }}" target="_blank"
+                            class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-slate-900 hover:text-white transition-all">
+                            <i data-lucide="github" class="w-5 h-5"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content (Activity/Stats) -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Role Specific Card -->
+            <div class="bg-indigo-900 rounded-3xl shadow-xl p-8 text-white relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 bg-white/5 rounded-full"></div>
+
+                {% if user.role == 'student' %}
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-black mb-6">Informations Académiques</h2>
+                    <div class="grid grid-cols-2 gap-6 text-center">
+                        <a href="{% url 'users:profile_edit' %}"
+                            class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all group">
+                            <p
+                                class="text-[10px] font-black uppercase text-indigo-300 mb-1 group-hover:text-white transition-colors">
+                                Promotion</p>
+                            <p class="font-bold text-lg">{{ user.student_profile.promotion.name|default:"L1 INFO" }}</p>
+                        </a>
+                        <a href="{% url 'users:profile_edit' %}"
+                            class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all group">
+                            <p
+                                class="text-[10px] font-black uppercase text-indigo-300 mb-1 group-hover:text-white transition-colors">
+                                Année d'entrée</p>
+                            <p class="font-bold text-lg">{{ user.student_profile.enrollment_year|default:"2024" }}</p>
+                        </a>
+                    </div>
+                </div>
+                {% elif user.role == 'teacher' %}
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-black mb-6">Statut Enseignant</h2>
+                    <div class="grid grid-cols-2 gap-6">
+                        <a href="{% url 'users:profile_edit' %}"
+                            class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all group text-center">
+                            <p
+                                class="text-[10px] font-black uppercase text-indigo-300 mb-1 group-hover:text-white transition-colors">
+                                Faculté Informatique</p>
+                            <p class="font-bold text-lg">
+                                {{ user.teacher_profile.department.name|default:"Info & IA" }}</p>
+                        </a>
+                        <a href="{% url 'users:profile_edit' %}"
+                            class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all group text-center">
+                            <p
+                                class="text-[10px] font-black uppercase text-indigo-300 mb-1 group-hover:text-white transition-colors">
+                                Spécialisation</p>
+                            <p class="font-bold text-lg">
+                                {{ user.teacher_profile.specialization|default:"Non renseignée" }}</p>
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-black mb-4">Administrateur Système</h2>
+                    <p class="text-indigo-200">Accès complet à la gestion académique et technique.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Activity Placeholder -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+                    <h2 class="font-black text-slate-900 text-xl flex items-center gap-2">
+                        <i data-lucide="activity" class="w-6 h-6 text-primary"></i> Activité Récente
+                    </h2>
+                </div>
+                <div class="p-8 text-center py-16">
+                    <div
+                        class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mx-auto mb-4">
+                        <i data-lucide="history" class="w-8 h-8"></i>
+                    </div>
+                    <p class="text-slate-400 italic">Aucune activité publique récente à afficher.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Structure Académique | CURSUS ACADEMIA Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex justify-between items-end mb-10">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 tracking-tight flex items-center gap-4">
+                <i data-lucide="shield-check" class="w-10 h-10 text-primary"></i>
+                Gestion Académique
+            </h1>
+            <p class="text-slate-500 font-medium mt-1">Gérez la structure hiérarchique et les fiches de cotation.</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'core_admin:export_classes_pdf' %}"
+                class="flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:scale-105 transition-all">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Catalogue PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Dashboard / Stats Side -->
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-primary rounded-3xl p-8 text-white shadow-xl shadow-primary/20 relative overflow-hidden">
+                <div class="relative z-10">
+                    <h3 class="font-black opacity-60 uppercase tracking-widest text-[10px] mb-4">Total Départements</h3>
+                    <div class="text-5xl font-black mb-2">{{ departments.count }}</div>
+                    <p class="text-primary-light/80 text-sm font-medium">Unités d'enseignement actives</p>
+                </div>
+                <div class="absolute -right-8 -bottom-8 opacity-10">
+                    <i data-lucide="building-2" class="w-32 h-32"></i>
+                </div>
+            </div>
+
+            <!-- Promotion List -->
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
+                <h3
+                    class="font-black text-slate-900 uppercase tracking-widest text-xs mb-6 flex justify-between items-center">
+                    <span>Promotions Actives</span>
+                    <span class="px-2 py-0.5 bg-slate-100 rounded text-[10px]">{{ promotions.count }}</span>
+                </h3>
+                <div class="space-y-4">
+                    {% for promo in promotions|slice:":5" %}
+                    <div
+                        class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100 group hover:border-primary/20 transition-all">
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">{{ promo.name }}</p>
+                            <p class="text-[10px] font-medium text-slate-400 uppercase tracking-tighter">
+                                {{ promo.academic_year }} • {{ promo.get_level_display }}</p>
+                        </div>
+                        <i data-lucide="chevron-right"
+                            class="w-4 h-4 text-slate-300 group-hover:text-primary transition-colors"></i>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button
+                    class="w-full mt-6 py-3 border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 text-xs font-bold hover:border-primary hover:text-primary transition-all">
+                    + Ajouter une Promotion
+                </button>
+            </div>
+        </div>
+
+        <!-- Grading Sheets (Main Center) -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+                    <h2 class="font-black text-slate-900 text-xl flex items-center gap-3">
+                        <i data-lucide="clipboard-check" class="w-6 h-6 text-emerald-500"></i> Fiches de Cotation
+                    </h2>
+                    <span class="text-xs font-bold text-slate-400 uppercase">10 dernières soumissions</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-slate-50/50 text-left">
+                                <th class="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    Classe / Professeur</th>
+                                <th class="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    Date</th>
+                                <th class="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    Statut</th>
+                                <th class="px-8 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            {% for sheet in grading_sheets %}
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="px-8 py-5">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-500">
+                                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-slate-900 text-sm">{{ sheet.classroom.name }}</p>
+                                            <p class="text-xs text-slate-500">{{ sheet.teacher.get_full_name }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-8 py-5 text-sm text-slate-500">
+                                    {{ sheet.created_at|date:"d M Y" }}
+                                </td>
+                                <td class="px-8 py-5">
+                                    {% if sheet.status == 'submitted' %}
+                                    <span
+                                        class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-[10px] font-black uppercase tracking-widest">Attente</span>
+                                    {% elif sheet.status == 'approved' %}
+                                    <span
+                                        class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-black uppercase tracking-widest">Validé</span>
+                                    {% else %}
+                                    <span
+                                        class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-[10px] font-black uppercase tracking-widest">Rejeté</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-8 py-5">
+                                    <div class="flex gap-2">
+                                        <a href="{{ sheet.file.url }}"
+                                            class="p-2 hover:bg-white rounded-lg text-slate-400 hover:text-primary transition-all shadow-sm"
+                                            title="Télécharger">
+                                            <i data-lucide="download" class="w-4 h-4"></i>
+                                        </a>
+                                        <button
+                                            class="p-2 hover:bg-white rounded-lg text-slate-400 hover:text-emerald-500 transition-all shadow-sm"
+                                            title="Approuver">
+                                            <i data-lucide="check" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="px-8 py-20 text-center">
+                                    <div
+                                        class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mx-auto mb-4">
+                                        <i data-lucide="inbox" class="w-8 h-8"></i>
+                                    </div>
+                                    <p class="text-slate-400 italic">Aucune fiche de cotation soumise pour le moment.
+                                    </p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
