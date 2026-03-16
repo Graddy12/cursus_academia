@@ -3,63 +3,340 @@
 
 {% block title %}Créer un compte | CURSUS ACADEMIA{% endblock %}
 
+{% block extra_css %}
+<style>
+    .register-card {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        box-shadow: 0 25px 60px rgba(238, 39, 55, 0.08), 0 4px 20px rgba(0, 0, 0, 0.06);
+        padding: 2.5rem;
+        border-top: 6px solid #EE2737;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .field-group {
+        margin-bottom: 1.1rem;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #475569;
+        margin-bottom: 0.35rem;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 0.75rem;
+        font-size: 0.92rem;
+        font-family: 'Outfit', sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .field-input:focus {
+        border-color: #EE2737;
+        box-shadow: 0 0 0 4px rgba(238, 39, 55, 0.10);
+        background: #ffffff;
+    }
+
+    select.field-input {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23EE2737' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.5rem;
+    }
+
+    .role-section {
+        background: #f8fafc;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        border: 1px dashed #cbd5e1;
+        margin-top: 0.25rem;
+    }
+
+    .role-section-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+    }
+
+    .role-student {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .role-teacher {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .role-researcher {
+        background: #ede9fe;
+        color: #7c3aed;
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 0.9rem 1.5rem;
+        background: linear-gradient(135deg, #EE2737, #c41e2b);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        border: none;
+        border-radius: 0.875rem;
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s;
+        box-shadow: 0 6px 20px rgba(238, 39, 55, 0.30);
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(238, 39, 55, 0.35);
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .dynamic-section {
+        overflow: hidden;
+        transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    @media (max-width: 480px) {
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="animate-fade" style="max-width: 500px; margin: 4rem auto;">
-    <div class="card" style="border-top: 8px solid var(--secondary); padding: 2.5rem;">
-        <div style="text-align: center; margin-bottom: 2.5rem;">
-            <img src="{% static 'images/logo.png' %}" alt="Logo" style="max-width: 110px; margin-bottom: 1.5rem;">
-            <h1 class="card-title" style="font-size: 1.8rem;">Inscription</h1>
-            <p style="color: var(--muted);">Rejoignez la plateforme académique CURSUS ACADEMIA</p>
+<div class="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 py-12"
+    style="background: linear-gradient(135deg, #fff5f5 0%, #f8fafc 60%, #f0f4ff 100%);">
+
+    <div class="register-card">
+        <!-- En-tête -->
+        <div class="text-center mb-7">
+            <img src="{% static 'images/logo.png' %}" alt="Logo" class="h-18 w-18 mx-auto mb-4 drop-shadow-md"
+                style="height:4.5rem;width:4.5rem;">
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Créer un compte</h1>
+            <p class="text-slate-500 text-sm mt-1 font-medium">Rejoignez <span class="text-secondary font-bold">CURSUS
+                    ACADEMIA</span></p>
         </div>
 
-        <form method="post">
+        <form method="post" id="register-form" novalidate>
             {% csrf_token %}
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="form-group">
-                    <label for="first_name">Prénom</label>
-                    <input type="text" name="first_name" id="first_name" class="form-control" placeholder="Ali"
-                        required>
+            <!-- Prénom & Nom -->
+            <div class="grid-2 mb-1">
+                <div class="field-group">
+                    <label for="first_name" class="field-label">Prénom</label>
+                    <input type="text" name="first_name" id="first_name" class="field-input" placeholder="Ali" required
+                        autocomplete="given-name">
                 </div>
-                <div class="form-group">
-                    <label for="last_name">Nom</label>
-                    <input type="text" name="last_name" id="last_name" class="form-control" placeholder="Baba" required>
+                <div class="field-group">
+                    <label for="last_name" class="field-label">Nom</label>
+                    <input type="text" name="last_name" id="last_name" class="field-input" placeholder="Bensalah"
+                        required autocomplete="family-name">
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="email">Adresse Email</label>
-                <input type="email" name="email" id="email" class="form-control" placeholder="nom@etudiant.com"
-                    required>
+            <!-- Email -->
+            <div class="field-group">
+                <label for="email" class="field-label">Adresse Email</label>
+                <input type="email" name="email" id="email" class="field-input" placeholder="nom@exemple.com" required
+                    autocomplete="email">
             </div>
 
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <input type="password" name="password" id="password" class="form-control"
-                    placeholder="Minimum 8 caractères" required>
+            <!-- Mot de passe -->
+            <div class="field-group">
+                <label for="password" class="field-label">Mot de passe</label>
+                <div class="relative">
+                    <input type="password" name="password" id="password" class="field-input"
+                        placeholder="Minimum 8 caractères" required autocomplete="new-password"
+                        style="padding-right:3rem;">
+                    <button type="button" id="toggle-password"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-secondary transition-colors"
+                        aria-label="Afficher/Masquer le mot de passe">
+                        <i data-lucide="eye" class="w-5 h-5" id="eye-icon"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="role">Je suis un...</label>
-                <select name="role" id="role" class="form-control">
-                    <option value="student">Étudiant</option>
-                    <option value="teacher">Enseignant</option>
+            <!-- Rôle -->
+            <div class="field-group">
+                <label for="role" class="field-label">Je suis un(e)</label>
+                <select name="role" id="role" class="field-input" onchange="updateRoleFields()">
+                    <option value="student">Étudiant(e)</option>
+                    <option value="teacher">Enseignant(e)</option>
+                    <option value="researcher">Chercheur / Chercheuse</option>
                 </select>
             </div>
 
-            <div style="margin-top: 2rem;">
-                <button type="submit" class="btn btn-secondary btn-block"
-                    style="justify-content: center; padding: 1rem; font-size: 1.1rem;">
-                    S'inscrire
+            <!-- ── Section ÉTUDIANT ── -->
+            <div id="student-section" class="dynamic-section mb-3">
+                <div class="role-section">
+                    <p class="role-section-title">
+                        <span class="role-badge role-student">Étudiant</span>
+                        Votre promotion
+                    </p>
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label for="promotion" class="field-label">Promotion</label>
+                        <select name="promotion" id="promotion" class="field-input">
+                            <option value="">— Sélectionner votre promotion —</option>
+                            <optgroup label="Licence">
+                                <option value="L1">L1 — Licence 1ère année</option>
+                                <option value="L2">L2 — Licence 2ème année</option>
+                                <option value="L3">L3 — Licence 3ème année</option>
+                            </optgroup>
+                            <optgroup label="Master">
+                                <option value="M1">M1 — Master 1ère année</option>
+                                <option value="M2">M2 — Master 2ème année</option>
+                            </optgroup>
+                            <optgroup label="Doctorat">
+                                <option value="D1">Doctorat — 1ère année</option>
+                                <option value="D2">Doctorat — 2ème année</option>
+                                <option value="D3">Doctorat — 3ème année</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Section ENSEIGNANT ── -->
+            <div id="teacher-section" class="dynamic-section mb-3" style="max-height:0; opacity:0;">
+                <div class="role-section">
+                    <p class="role-section-title">
+                        <span class="role-badge role-teacher">Enseignant</span>
+                        Informations académiques
+                    </p>
+                    <div class="field-group">
+                        <label for="grade" class="field-label">Grade académique</label>
+                        <select name="grade" id="grade" class="field-input">
+                            <option value="">— Sélectionner votre grade —</option>
+                            <option value="Attaché d'Enseignement">Attaché d'Enseignement</option>
+                            <option value="Assistant">Assistant</option>
+                            <option value="Maître-Assistant A">Maître-Assistant A</option>
+                            <option value="Maître-Assistant B">Maître-Assistant B</option>
+                            <option value="Maître de Conférences A">Maître de Conférences A</option>
+                            <option value="Maître de Conférences B">Maître de Conférences B</option>
+                            <option value="Professeur">Professeur</option>
+                            <option value="Professeur Émérite">Professeur Émérite</option>
+                        </select>
+                    </div>
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label for="domaine" class="field-label">Domaine d'enseignement</label>
+                        <input type="text" name="domaine" id="domaine" class="field-input"
+                            placeholder="ex : Informatique, Mathématiques, IA…">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Section CHERCHEUR ── -->
+            <div id="researcher-section" class="dynamic-section mb-3" style="max-height:0; opacity:0;">
+                <div class="role-section">
+                    <p class="role-section-title">
+                        <span class="role-badge role-researcher">Chercheur</span>
+                        Domaine de recherche
+                    </p>
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label for="domaine_recherche" class="field-label">Domaine de recherche</label>
+                        <input type="text" name="domaine_recherche" id="domaine_recherche" class="field-input"
+                            placeholder="ex : Intelligence Artificielle, Bioinformatique, Robotique…">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bouton inscription -->
+            <div class="mt-5">
+                <button type="submit" class="btn-register">
+                    Créer mon compte
                 </button>
             </div>
         </form>
 
-        <div style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
-            <p style="color: var(--muted);">Déjà inscrit ?</p>
+        <!-- Lien connexion -->
+        <div class="text-center mt-6 pt-5 border-t border-slate-100">
+            <p class="text-slate-500 text-sm">Déjà inscrit(e) ?</p>
             <a href="{% url 'users:login' %}"
-                style="font-weight: 700; color: var(--secondary); text-decoration: none;">Se connecter</a>
+                class="inline-block mt-1.5 font-bold text-secondary hover:underline transition-colors">
+                Se connecter &rarr;
+            </a>
         </div>
     </div>
 </div>
+
+<script>
+    function updateRoleFields() {
+        const role = document.getElementById('role').value;
+        const sections = {
+            student: document.getElementById('student-section'),
+            teacher: document.getElementById('teacher-section'),
+            researcher: document.getElementById('researcher-section'),
+        };
+        Object.entries(sections).forEach(([key, el]) => {
+            if (key === role) {
+                el.style.maxHeight = el.scrollHeight + 200 + 'px';
+                el.style.opacity = '1';
+            } else {
+                el.style.maxHeight = '0';
+                el.style.opacity = '0';
+            }
+        });
+    }
+
+    /* Show/hide password */
+    document.getElementById('toggle-password').addEventListener('click', function () {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('eye-icon');
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+        lucide.createIcons();
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(updateRoleFields, 10);
+    });
+</script>
 {% endblock %}

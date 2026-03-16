@@ -8,7 +8,7 @@ from django.db.models import Q
 from django.core.paginator import Paginator
 from django.http import FileResponse, HttpResponseForbidden
 from django.core.exceptions import PermissionDenied
-from .models import Project, Like
+from .models import Project, Like, ProjectComment
 
 @login_required
 def project_like(request, project_id):
@@ -110,5 +110,27 @@ def project_detail(request, project_id):
         raise PermissionDenied("Ce projet est privé.")
     
     project.is_liked = project.likes.filter(user=request.user).exists()
+    comments = project.comments.select_related('author').all()
         
-    return render(request, 'projects/project_detail.html', {'project': project})
+    return render(request, 'projects/project_detail.html', {'project': project, 'comments': comments})
+
+@login_required
+def project_comment(request, project_id):
+    """Ajouter un commentaire à un projet."""
+    project = get_object_or_404(Project, pk=project_id)
+    
+    # Vérification de visibilité similaire à project_detail
+    if project.visibility == 'private' and project.author != request.user and request.user.role != 'teacher':
+        raise PermissionDenied("Ce projet est privé.")
+        
+    if request.method == 'POST':
+        content = request.POST.get('content')
+        if content:
+            ProjectComment.objects.create(
+                project=project,
+                author=request.user,
+                content=content
+            )
+            messages.success(request, "Votre commentaire a été publié.")
+            
+    return redirect('projects:detail', project_id=project.id)

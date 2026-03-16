@@ -1,7 +1,7 @@
 ﻿{% extends "teacher/base.html" %}
 
 {% block title %}Tableau de Bord Professeur | CURSUS ACADEMIA{% endblock %}
-{% block page_title %}Bienvenue, {{ user.first_name }} 👋{% endblock %}
+{% block page_title %}Bienvenue, {{ user.first_name }}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
@@ -75,15 +75,18 @@
                 {% if pending_submissions %}
                 <div class="space-y-3">
                     {% for submission in pending_submissions %}
-                    <div class="p-4 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl border border-slate-200 hover:border-primary/50 transition">
+                    <div
+                        class="p-4 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl border border-slate-200 hover:border-primary/50 transition">
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="font-bold text-slate-900">{{ submission.student.get_full_name }}</p>
                                 <p class="text-sm text-slate-500">
-                                    <i data-lucide="file-text" class="w-3 h-3 inline" style="margin-right: 0.3rem;"></i>{{ submission.assignment.title }}
+                                    <i data-lucide="file-text" class="w-3 h-3 inline"
+                                        style="margin-right: 0.3rem;"></i>{{ submission.assignment.title }}
                                 </p>
                                 <p class="text-xs text-slate-400 mt-1">
-                                    <i data-lucide="clock" class="w-3 h-3 inline" style="margin-right: 0.2rem;"></i>{{ submission.created_at|date:"d M Y H:i" }}
+                                    <i data-lucide="clock" class="w-3 h-3 inline"
+                                        style="margin-right: 0.2rem;"></i>{{ submission.created_at|date:"d M Y H:i" }}
                                 </p>
                             </div>
                             <a href="{% url 'assignments:tp_grade' submission.id %}"

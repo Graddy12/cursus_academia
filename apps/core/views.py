@@ -19,6 +19,8 @@ def dashboard_dispatcher(request):
         return redirect('core_admin:dashboard')
     elif user.is_teacher:
         return redirect('core:teacher_dashboard')
+    elif getattr(user, 'is_researcher', False):
+        return redirect('core:dashboard_researcher')
     return redirect('core:dashboard_student')
 
 @login_required
@@ -209,3 +211,39 @@ def dashboard_teacher(request):
         'system_announcements': system_announcements,
     }
     return render(request, 'dashboard/teacher.html', context)
+
+@login_required
+def dashboard_researcher(request):
+    """Tableau de bord spécifique pour les chercheurs."""
+    user = request.user
+    if not getattr(user, 'is_researcher', False):
+        return redirect('core:dashboard_dispatcher')
+        
+    from apps.projects.models import Project
+    from apps.core.models import SystemAnnouncement
+    from django.db.models import Q
+    
+    # Projets récemment publiés sur la plateforme (pour la veille technologique)
+    recent_projects = Project.objects.all().order_by('-created_at')[:6]
+    my_projects = Project.objects.filter(author=user).order_by('-created_at')[:5]
+    my_projects_count = Project.objects.filter(author=user).count()
+    
+    org = getattr(user, 'organization', None)
+    ann_filter = Q(target_role='all') | Q(target_role='researcher')
+    ann_filter &= Q(organization__isnull=True) | Q(organization=org)
+    system_announcements = SystemAnnouncement.objects.filter(
+        ann_filter,
+        is_active=True
+    ).order_by('-created_at')
+    
+    profile = getattr(user, 'researcher_profile', None)
+    
+    context = {
+        'user': user,
+        'recent_projects': recent_projects,
+        'my_projects': my_projects,
+        'my_projects_count': my_projects_count,
+        'system_announcements': system_announcements,
+        'profile': profile
+    }
+    return render(request, 'dashboard/researcher.html', context)

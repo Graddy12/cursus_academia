@@ -5,7 +5,7 @@
 {% block content %}
 <div class="animate-fade">
     <div class="dashboard-header">
-        <h1 class="dashboard-title">Bonjour, {{ user.first_name }} 👋</h1>
+        <h1 class="dashboard-title">Bonjour, {{ user.first_name }}</h1>
         <p class="dashboard-subtitle">Bienvenue sur votre espace académique premium.</p>
     </div>
 
@@ -31,7 +31,8 @@
         <!-- Mes Classes -->
         <div class="card">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                <h2 class="card-title"><i data-lucide="building-2" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i> Mes Classes</h2>
+                <h2 class="card-title"><i data-lucide="building-2" class="w-5 h-5 inline"
+                        style="margin-right: 0.5rem;"></i> Mes Classes</h2>
                 {% if user.is_teacher %}
                 <a href="{% url 'classes:create' %}" class="btn btn-primary"
                     style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">+ Créer</a>
@@ -54,7 +55,9 @@
                                 }}</small>
                             {% endif %}
                         </div>
-                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--muted);">{{ class.students.count }} <i data-lucide="users" class="w-4 h-4 inline" style="margin-left: 0.3rem;"></i></span>
+                        <span
+                            style="font-size: 0.8rem; font-weight: 600; color: var(--muted);">{{ class.students.count }}
+                            <i data-lucide="users" class="w-4 h-4 inline" style="margin-left: 0.3rem;"></i></span>
                     </div>
                 </li>
                 {% endfor %}
@@ -70,7 +73,9 @@
         <!-- Travaux Pratiques / Rendus -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title">{% if user.is_teacher %}<i data-lucide="files" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Derniers TP publiés{% else %}<i data-lucide="hourglass" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>TP en attente{% endif
+                <h2 class="card-title">{% if user.is_teacher %}<i data-lucide="files" class="w-5 h-5 inline"
+                        style="margin-right: 0.5rem;"></i>Derniers TP publiés{% else %}<i data-lucide="hourglass"
+                        class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>TP en attente{% endif
                     %}</h2>
             </div>
 
@@ -107,7 +112,8 @@
                 {% endfor %}
             </ul>
             {% else %}
-            <p class="empty" style="text-align: center; padding: 2rem;"><i data-lucide="party-popper" class="w-6 h-6 inline" style="margin-right: 0.5rem;"></i> Félicitations ! Aucun TP en attente.</p>
+            <p class="empty" style="text-align: center; padding: 2rem;"><i data-lucide="party-popper"
+                    class="w-6 h-6 inline" style="margin-right: 0.5rem;"></i> Félicitations ! Aucun TP en attente.</p>
             {% endif %}
             {% endif %}
         </div>
@@ -115,7 +121,9 @@
         <!-- Examens -->
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title">{% if user.is_teacher %}<i data-lucide="book-open" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Examens publiés{% else %}<i data-lucide="pencil" class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Examens à passer{% endif
+                <h2 class="card-title">{% if user.is_teacher %}<i data-lucide="book-open" class="w-5 h-5 inline"
+                        style="margin-right: 0.5rem;"></i>Examens publiés{% else %}<i data-lucide="pencil"
+                        class="w-5 h-5 inline" style="margin-right: 0.5rem;"></i>Examens à passer{% endif
                     %}</h2>
             </div>
 

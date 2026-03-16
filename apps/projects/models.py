@@ -70,3 +70,16 @@ class Like(BaseModel):
         unique_together = ('user', 'project')
         verbose_name = _("Mention J'aime")
         verbose_name_plural = _("Mentions J'aime")
+
+class ProjectComment(BaseModel):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='comments', verbose_name=_("Projet"))
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='project_comments', verbose_name=_("Auteur"))
+    content = models.TextField(verbose_name=_("Commentaire"))
+
+    class Meta:
+        verbose_name = _("Commentaire sur projet")
+        verbose_name_plural = _("Commentaires sur projets")
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Commentaire de {self.author} sur {self.project}"

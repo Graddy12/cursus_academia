@@ -1,134 +1,209 @@
 ﻿{% load static %}
 <nav class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/80 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-20">
-            <!-- Brand -->
-            <div class="flex items-center">
-                <a href="{% url 'core:landing' %}" class="flex items-center gap-3 group">
-                    {% if current_tenant and current_tenant.logo %}
-                    <img src="{{ current_tenant.logo.url }}" alt="Logo"
-                        class="h-20 w-20 transition-transform group-hover:scale-110">
-                    <span class="text-2xl font-black tracking-tight" style="color: {{ current_tenant.primary_color|default:'#0047AB' }}">{{ current_tenant.name }}</span>
-                    {% else %}
-                    <img src="{% static 'images/logo.png' %}" alt="Logo"
-                        class="h-20 w-20 transition-transform group-hover:scale-110">
-                    <span class="text-2xl font-black tracking-tight text-primary">CURSUS ACADEMIA</span>
-                    {% endif %}
-                </a>
+        <div class="flex justify-between items-center h-16 sm:h-20">
 
-                <!-- Desktop Menu -->
-                <div class="hidden md:flex md:ml-10 space-x-1">
-                    {% if user.is_authenticated %}
-                    {% if user.role == 'student' %}
-                    <a href="{% url 'core:dashboard_student' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                    </a>
-                    <a href="{% url 'classes:class_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="book-open" class="w-4 h-4"></i> Classes
-                    </a>
-                    <a href="{% url 'assignments:tp_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="folder-kanban" class="w-4 h-4"></i> TP
-                    </a>
-                    <a href="{% url 'exams:exam_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="pen-tool" class="w-4 h-4"></i> Examens
-                    </a>
-                    <a href="{% url 'projects:project_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="rocket" class="w-4 h-4"></i> Projets
-                    </a>
-                    <a href="{% url 'core:chat_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="message-square" class="w-4 h-4"></i> Chat
-                    </a>
-                    {% elif user.role == 'teacher' %}
-                    <a href="{% url 'core:dashboard_teacher' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                    </a>
-                    <a href="{% url 'classes:class_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="book-open" class="w-4 h-4"></i> Mes Classes
-                    </a>
-                    <a href="{% url 'projects:project_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="rocket" class="w-4 h-4"></i> Projets
-                    </a>
-                    {% endif %}
-                    {% else %}
-                    <a href="{% url 'projects:project_list' %}"
-                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 transition-all">
-                        <i data-lucide="rocket" class="w-4 h-4"></i> Projets Publics
-                    </a>
-                    {% endif %}
-                </div>
+            <!-- Brand (logo + nom toujours sur une seule ligne) -->
+            <a href="{% url 'core:landing' %}" class="flex items-center gap-2 group flex-shrink-0 min-w-0">
+                {% if current_tenant and current_tenant.logo %}
+                <img src="{{ current_tenant.logo.url }}" alt="Logo"
+                    class="h-9 w-9 sm:h-11 sm:w-11 flex-shrink-0 transition-transform group-hover:scale-110">
+                <span class="text-base sm:text-xl font-black tracking-tight truncate"
+                    style="color: {{ current_tenant.primary_color|default:'#0047AB' }}">{{ current_tenant.name }}</span>
+                {% else %}
+                <img src="{% static 'images/logo.png' %}" alt="Logo"
+                    class="h-9 w-9 sm:h-11 sm:w-11 flex-shrink-0 transition-transform group-hover:scale-110">
+                <span class="text-base sm:text-xl font-black tracking-tight text-primary whitespace-nowrap">CURSUS
+                    ACADEMIA</span>
+                {% endif %}
+            </a>
+
+            <!-- Desktop Menu (liens de navigation) -->
+            <div class="hidden md:flex md:items-center md:gap-6 flex-1 justify-center">
+                {% if user.is_authenticated %}
+                {% if user.role == 'student' %}
+                <a href="{% url 'core:dashboard_student' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'classes:class_list' %}" class="nav-link">Classes</a>
+                <a href="{% url 'assignments:tp_list' %}" class="nav-link">TP</a>
+                <a href="{% url 'exams:exam_list' %}" class="nav-link">Examens</a>
+                <a href="{% url 'projects:project_list' %}" class="nav-link">Projets</a>
+                <a href="{% url 'core:chat_list' %}" class="nav-link">Chat</a>
+                {% elif user.role == 'teacher' %}
+                <a href="{% url 'core:dashboard_teacher' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'classes:class_list' %}" class="nav-link">Mes Classes</a>
+                <a href="{% url 'projects:project_list' %}" class="nav-link">Projets</a>
+                {% elif user.role == 'researcher' %}
+                <a href="{% url 'core:dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'projects:project_list' %}" class="nav-link">Projets</a>
+                {% endif %}
+                {% else %}
+                <a href="{% url 'projects:project_list' %}" class="nav-link">Projets Publics</a>
+                {% endif %}
             </div>
 
-            <!-- Right side -->
-            <div class="flex items-center gap-4">
+            <!-- Actions (toujours visibles à droite) -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+                {% if not user.is_authenticated %}
+                <!-- Se connecter visible sur mobile, Créer un compte masqué sur mobile -->
+                <a href="{% url 'users:login' %}"
+                    class="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-slate-700 hover:text-primary transition-colors whitespace-nowrap">
+                    Se connecter
+                </a>
+                <a href="{% url 'users:register' %}"
+                    class="hidden sm:inline-flex items-center justify-center px-3 sm:px-4 py-2 text-sm font-bold text-white bg-primary hover:bg-primary-dark rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-95 whitespace-nowrap">
+                    Créer un compte
+                </a>
+                {% else %}
+                <!-- Profil (desktop uniquement) -->
+                <a href="{% url 'users:profile' %}"
+                    class="hidden md:flex items-center gap-2 p-1 hover:bg-slate-50 rounded-xl transition-all group whitespace-nowrap">
+                    <div
+                        class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black overflow-hidden border border-primary/20 flex-shrink-0">
+                        {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="AV" class="w-full h-full object-cover">
+                        {% else %}
+                        {{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}
+                        {% endif %}
+                    </div>
+                    <div class="text-left">
+                        <p
+                            class="text-sm font-black text-slate-900 leading-none group-hover:text-primary transition-colors">
+                            {{ user.get_full_name }}</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                            {{ user.get_role_display }}</p>
+                    </div>
+                </a>
+                {% if user.is_superuser %}
+                <a href="{% url 'core_admin:dashboard' %}"
+                    class="hidden md:inline-block px-3 py-1.5 rounded-lg text-[10px] font-black bg-secondary/10 text-secondary hover:bg-secondary hover:text-white transition-all shadow-sm uppercase tracking-widest whitespace-nowrap">ADMIN</a>
+                {% endif %}
+                <form action="{% url 'users:logout' %}" method="post" class="hidden md:block m-0">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="p-2 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 transition-all"
+                        title="Déconnexion">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </form>
+                {% endif %}
+
+                <!-- Bouton burger (mobile) -->
+                <button id="mobile-menu-toggle"
+                    class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none transition-colors"
+                    aria-label="Menu" aria-expanded="false">
+                    <svg id="burger-icon" class="w-6 h-6 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile (affiché/masqué via JS) -->
+        <div id="mobile-menu" class="md:hidden" style="display:none;">
+            <div class="flex flex-col gap-1 py-3 border-t border-slate-100">
                 {% if user.is_authenticated %}
-                <div class="hidden md:flex items-center gap-4 border-l border-slate-200 pl-6 ml-2">
-                    <a href="{% url 'users:profile' %}"
-                        class="flex items-center gap-3 p-1 hover:bg-slate-50 rounded-xl transition-all group">
-                        <div
-                            class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black overflow-hidden border border-primary/20">
-                            {% if user.avatar %}
-                            <img src="{{ user.avatar.url }}" alt="AV" class="w-full h-full object-cover">
-                            {% else %}
-                            {{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}
-                            {% endif %}
-                        </div>
-                        <div class="text-left">
-                            <p
-                                class="text-sm font-black text-slate-900 leading-none group-hover:text-primary transition-colors">
-                                {{ user.get_full_name }}</p>
-                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                                {{ user.get_role_display }}</p>
-                        </div>
-                    </a>
-
-                    {% if user.is_superuser %}
-                    <a href="{% url 'core_admin:dashboard' %}"
-                        class="px-3 py-1.5 rounded-lg text-[10px] font-black bg-secondary/10 text-secondary hover:bg-secondary hover:text-white transition-all shadow-sm uppercase tracking-widest">
-                        🛡️ ADMIN
-                    </a>
-                    {% endif %}
-
+                {% if user.role == 'student' %}
+                <a href="{% url 'core:dashboard_student' %}" class="nav-link-mobile">Dashboard</a>
+                <a href="{% url 'classes:class_list' %}" class="nav-link-mobile">Classes</a>
+                <a href="{% url 'assignments:tp_list' %}" class="nav-link-mobile">TP</a>
+                <a href="{% url 'exams:exam_list' %}" class="nav-link-mobile">Examens</a>
+                <a href="{% url 'projects:project_list' %}" class="nav-link-mobile">Projets</a>
+                <a href="{% url 'core:chat_list' %}" class="nav-link-mobile">Chat</a>
+                {% elif user.role == 'teacher' %}
+                <a href="{% url 'core:dashboard_teacher' %}" class="nav-link-mobile">Dashboard</a>
+                <a href="{% url 'classes:class_list' %}" class="nav-link-mobile">Mes Classes</a>
+                <a href="{% url 'projects:project_list' %}" class="nav-link-mobile">Projets</a>
+                {% elif user.role == 'researcher' %}
+                <a href="{% url 'core:dashboard' %}" class="nav-link-mobile">Dashboard</a>
+                <a href="{% url 'projects:project_list' %}" class="nav-link-mobile">Projets</a>
+                {% endif %}
+                <a href="{% url 'users:profile' %}" class="nav-link-mobile">Mon Profil</a>
+                {% if user.is_superuser %}
+                <a href="{% url 'core_admin:dashboard' %}"
+                    class="nav-link-mobile text-secondary font-black">Administration</a>
+                {% endif %}
+                <div class="pt-2 mt-1 border-t border-slate-100">
                     <form action="{% url 'users:logout' %}" method="post" class="m-0">
                         {% csrf_token %}
-                        <button type="submit"
-                            class="p-2 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 transition-all"
-                            title="Déconnexion">
-                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        <button type="submit" class="w-full text-left nav-link-mobile text-red-600 font-bold">
+                            <i data-lucide="log-out" class="w-4 h-4 inline mr-2"></i>Déconnexion
                         </button>
                     </form>
                 </div>
                 {% else %}
-                <div class="flex items-center gap-3">
+                <a href="{% url 'projects:project_list' %}" class="nav-link-mobile">Projets Publics</a>
+                <div class="pt-2 mt-1 border-t border-slate-100 flex flex-col gap-2">
+                    <!-- Se connecter AVANT Créer un compte -->
                     <a href="{% url 'users:login' %}"
-                        class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-slate-700 hover:text-primary transition-colors">
+                        class="w-full text-center px-4 py-2.5 text-sm font-semibold text-slate-700 border border-slate-200 rounded-xl hover:border-primary/40 hover:text-primary transition-colors">
                         Se connecter
                     </a>
                     <a href="{% url 'users:register' %}"
-                        class="inline-flex items-center justify-center px-6 py-2.5 text-sm font-bold text-white bg-primary hover:bg-primary-dark rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-95">
+                        class="w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-primary hover:bg-primary-dark rounded-xl shadow-md transition-all">
                         Créer un compte
                     </a>
                 </div>
                 {% endif %}
-
-                <!-- Mobile button -->
-                <div class="md:hidden flex items-center">
-                    <button class="p-2 rounded-lg text-slate-600 hover:bg-slate-100">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16"></path>
-                        </svg>
-                    </button>
-                </div>
             </div>
         </div>
     </div>
 </nav>
+
+<style>
+    .nav-link {
+        @apply text-sm font-semibold text-slate-600 hover:text-primary transition-colors relative;
+    }
+
+    .nav-link-mobile {
+        display: block;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+        border-radius: 0.5rem;
+        transition: background-color 0.15s, color 0.15s;
+    }
+
+    .nav-link-mobile:hover {
+        background-color: #f1f5f9;
+        color: #0047AB;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggle = document.getElementById('mobile-menu-toggle');
+        const menu = document.getElementById('mobile-menu');
+        const burgerIcon = document.getElementById('burger-icon');
+        const closeIcon = document.getElementById('close-icon');
+
+        if (toggle && menu) {
+            toggle.addEventListener('click', function () {
+                const isOpen = menu.style.display === 'block';
+                menu.style.display = isOpen ? 'none' : 'block';
+                toggle.setAttribute('aria-expanded', String(!isOpen));
+                if (burgerIcon && closeIcon) {
+                    burgerIcon.classList.toggle('hidden', !isOpen);
+                    closeIcon.classList.toggle('hidden', isOpen);
+                }
+            });
+
+            // Fermer si on clique en dehors
+            document.addEventListener('click', function (e) {
+                if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+                    menu.style.display = 'none';
+                    toggle.setAttribute('aria-expanded', 'false');
+                    if (burgerIcon && closeIcon) {
+                        burgerIcon.classList.remove('hidden');
+                        closeIcon.classList.add('hidden');
+                    }
+                }
+            });
+        }
+    });
+</script>

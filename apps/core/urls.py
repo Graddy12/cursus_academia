@@ -11,6 +11,7 @@ urlpatterns = [
     path('tableau-de-bord/', views.dashboard_dispatcher, name='dashboard'),
     path('tableau-de-bord/etudiant/', views.dashboard_student, name='dashboard_student'),
     path('tableau-de-bord/professeur/', views.dashboard_teacher, name='dashboard_teacher'),
+    path('tableau-de-bord/chercheur/', views.dashboard_researcher, name='dashboard_researcher'),
     path('chat/', views.chat_list, name='chat_list'),
     path('chat/<uuid:student_id>/', views.chat_detail, name='chat_detail'),
     

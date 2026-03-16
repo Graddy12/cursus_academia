@@ -88,6 +88,69 @@
                             TÉLÉCHARGER LE ZIP
                         </a>
                     </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-slate-100">
+                        <h3 class="text-xl font-black text-slate-900 mb-6 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-primary"></i> Commentaires
+                            ({{ comments.count }})
+                        </h3>
+
+                        <!-- Formulaire pour ajouter un commentaire -->
+                        <div class="mb-8">
+                            <form action="{% url 'projects:comment' project.id %}" method="post">
+                                {% csrf_token %}
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <div class="flex-1">
+                                        <textarea name="content" rows="2"
+                                            class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-sm italic bg-slate-50 focus:bg-white resize-none"
+                                            placeholder="Laissez un commentaire ou un avis sur ce projet..."
+                                            required></textarea>
+                                    </div>
+                                    <button type="submit"
+                                        class="shrink-0 px-6 py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center gap-2 h-fit">
+                                        <i data-lucide="send" class="w-4 h-4"></i> Poster
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Liste des commentaires -->
+                        {% if comments %}
+                        <div class="space-y-6">
+                            {% for comment in comments %}
+                            <div class="flex gap-4 p-5 rounded-2xl bg-white border border-slate-100 shadow-sm">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-sm font-black text-slate-500 shrink-0">
+                                    {{ comment.author.first_name|slice:":1" }}{{ comment.author.last_name|slice:":1" }}
+                                </div>
+                                <div>
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 mb-1">
+                                        <span class="font-bold text-slate-900">{{ comment.author.get_full_name }}</span>
+                                        <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded border 
+                                            {% if comment.author.role == 'student' %} border-indigo-200 text-indigo-500 bg-indigo-50
+                                            {% elif comment.author.role == 'teacher' %} border-secondary/30 text-secondary bg-secondary/10
+                                            {% elif comment.author.role == 'researcher' %} border-emerald-200 text-emerald-600 bg-emerald-50
+                                            {% else %} border-slate-200 text-slate-500 bg-slate-50 {% endif %}">
+                                            {{ comment.author.get_role_display }}
+                                        </span>
+                                        <span class="text-xs text-slate-400 font-medium sm:ml-auto block sm:inline">
+                                            {{ comment.created_at|date:"d M Y à H:i" }}
+                                        </span>
+                                    </div>
+                                    <p class="text-slate-600 text-sm leading-relaxed">{{ comment.content|linebreaksbr }}
+                                    </p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                            <p class="text-sm font-bold text-slate-400">Aucun commentaire pour le moment. Soyez le
+                                premier !</p>
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -119,6 +182,15 @@
                         <p class="text-[9px] font-black text-slate-400 uppercase">Matières</p>
                     </div>
                 </div>
+
+                {% if project.author != request.user %}
+                <div class="mt-6">
+                    <a href="{% url 'core:chat_detail' project.author.id %}"
+                        class="flex items-center justify-center gap-2 w-full px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-xl transition-all shadow-md mt-2">
+                        <i data-lucide="mail" class="w-4 h-4"></i> Contacter l'Auteur
+                    </a>
+                </div>
+                {% endif %}
             </div>
 
             <!-- Project Details Card -->

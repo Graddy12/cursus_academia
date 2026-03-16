@@ -7,11 +7,36 @@ from django.contrib.auth.admin import UserAdmin
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html
-from .models import CustomUser, StudentProfile, TeacherProfile
+from django.contrib.auth.models import Group
 
+from .models import CustomUser, StudentProfile, TeacherProfile, ResearcherProfile
+
+try:
+    admin.site.unregister(Group)
+except admin.sites.NotRegistered:
+    pass
+
+class StudentProfileInline(admin.StackedInline):
+    model = StudentProfile
+    can_delete = False
+    verbose_name = "Profil Étudiant"
+    verbose_name_plural = "Profil Étudiant"
+
+class TeacherProfileInline(admin.StackedInline):
+    model = TeacherProfile
+    can_delete = False
+    verbose_name = "Profil Professeur"
+    verbose_name_plural = "Profil Professeur"
+class ResearcherProfileInline(admin.StackedInline):
+    model = ResearcherProfile
+    can_delete = False
+    verbose_name = "Profil Chercheur"
+    verbose_name_plural = "Profil Chercheur"
 
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
+    model = CustomUser
+    inlines = [StudentProfileInline, TeacherProfileInline, ResearcherProfileInline]
     model = CustomUser
     list_display = ('avatar_tag', 'email', 'get_full_name', 'role_badge', 'is_active_icon', 'is_staff', 'date_joined')
     list_filter = ('role', 'is_active', 'is_staff', 'is_superuser', 'date_joined')
@@ -26,7 +51,7 @@ class CustomUserAdmin(UserAdmin):
         (None, {'fields': ('email', 'password')}),
         (_('Informations personnelles'), {'fields': ('username', 'first_name', 'last_name', 'avatar', 'bio', 'phone', 'website', 'linkedin', 'github')}),
         (_('Rôle & Organisation'), {'fields': ('role', 'organization', 'is_platform_admin')}),
-        (_('Permissions'), {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions'), 'classes': ('collapse',)}),
+        (_('Permissions'), {'fields': ('is_active', 'is_staff', 'is_superuser'), 'classes': ('collapse',)}),
     )
     add_fieldsets = (
         (None, {
@@ -93,19 +118,4 @@ class CustomUserAdmin(UserAdmin):
         return response
 
 
-@admin.register(StudentProfile)
-class StudentProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'student_id', 'promotion', 'enrollment_year')
-    search_fields = ('user__email', 'user__first_name', 'user__last_name', 'student_id')
-    list_filter = ('promotion', 'enrollment_year')
-    raw_id_fields = ('user',)
-    list_per_page = 25
 
-
-@admin.register(TeacherProfile)
-class TeacherProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'teacher_id', 'department', 'specialization')
-    search_fields = ('user__email', 'user__first_name', 'user__last_name', 'teacher_id', 'specialization')
-    list_filter = ('department',)
-    raw_id_fields = ('user',)
-    list_per_page = 25

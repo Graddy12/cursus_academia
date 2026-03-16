@@ -115,6 +115,17 @@
                                                 class="w-5 h-5"></i>
                                         </button>
                                     </form>
+
+                                    <form action="{% url 'core_admin:delete_critical' 'user' u.id %}" method="post"
+                                        class="inline"
+                                        onsubmit="return confirm('⚠️ DANGER : Voulez-vous vraiment SUPPRIMER définitivement cet utilisateur et TOUTES ses données ? Cette action est totalement irréversible.');">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                            class="p-2 rounded-xl transition-all text-red-500 bg-red-50 hover:bg-red-500 hover:text-white"
+                                            title="Supprimer définitivement l'utilisateur">
+                                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                        </button>
+                                    </form>
                                     {% endif %}
                                 </div>
                             </td>

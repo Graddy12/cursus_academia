@@ -1,7 +1,7 @@
 """
 users/models.py — Modèles d'authentification et profils utilisateurs.
-CustomUser : login par email, rôle (admin/teacher/student)
-StudentProfile / TeacherProfile : informations spécifiques à chaque rôle
+CustomUser : login par email, rôle (admin/teacher/student/researcher)
+StudentProfile / TeacherProfile / ResearcherProfile : informations spécifiques à chaque rôle
 """
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
@@ -18,6 +18,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         ('admin', 'Administrateur'),
         ('teacher', 'Professeur'),
         ('student', 'Étudiant'),
+        ('researcher', 'Chercheur'),
     ]
 
     email = models.EmailField(unique=True, verbose_name="Adresse email")
@@ -55,7 +56,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     website = models.URLField(blank=True, verbose_name="Site web")
     linkedin = models.URLField(blank=True, verbose_name="LinkedIn")
     github = models.URLField(blank=True, verbose_name="GitHub")
-    
+
     is_active = models.BooleanField(default=True, verbose_name="Actif")
     is_staff = models.BooleanField(default=False, verbose_name="Staff")
     date_joined = models.DateTimeField(auto_now_add=True, verbose_name="Date d'inscription")
@@ -90,6 +91,10 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     @property
     def is_student(self):
         return self.role == 'student'
+
+    @property
+    def is_researcher(self):
+        return self.role == 'researcher'
 
     @property
     def is_org_admin(self):
@@ -149,6 +154,11 @@ class TeacherProfile(BaseModel):
         unique=True,
         verbose_name="Identifiant enseignant",
     )
+    grade = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name="Grade académique",
+    )
     department = models.ForeignKey(
         'academic.Department',
         on_delete=models.SET_NULL,
@@ -159,7 +169,8 @@ class TeacherProfile(BaseModel):
     )
     specialization = models.CharField(
         max_length=200,
-        verbose_name="Spécialisation",
+        blank=True,
+        verbose_name="Domaine d'enseignement",
     )
 
     class Meta:
@@ -168,3 +179,28 @@ class TeacherProfile(BaseModel):
 
     def __str__(self):
         return f"Prof : {self.user.get_full_name()} — {self.specialization}"
+
+
+class ResearcherProfile(BaseModel):
+    """
+    Profil étendu pour les chercheurs.
+    Lié à CustomUser via OneToOneField.
+    """
+    user = models.OneToOneField(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name='researcher_profile',
+        verbose_name="Utilisateur",
+    )
+    research_field = models.CharField(
+        max_length=200,
+        blank=True,
+        verbose_name="Domaine de recherche",
+    )
+
+    class Meta:
+        verbose_name = "Profil chercheur"
+        verbose_name_plural = "Profils chercheurs"
+
+    def __str__(self):
+        return f"Chercheur : {self.user.get_full_name()} — {self.research_field}"

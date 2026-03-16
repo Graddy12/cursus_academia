@@ -42,7 +42,11 @@ def user_register(request):
         last_name = request.POST.get('last_name')
         password = request.POST.get('password')
         role = request.POST.get('role')
-        
+        promotion = request.POST.get('promotion')
+        grade = request.POST.get('grade')
+        domaine = request.POST.get('domaine')
+        domaine_recherche = request.POST.get('domaine_recherche')
+
         if CustomUser.objects.filter(email=email).exists():
             messages.error(request, "Cet email est déjà utilisé.")
         else:
@@ -53,7 +57,7 @@ def user_register(request):
             while CustomUser.objects.filter(username=username).exists():
                 username = f"{base_username}{counter}"
                 counter += 1
-            
+
             user = CustomUser.objects.create_user(
                 email=email,
                 username=username,
@@ -62,10 +66,32 @@ def user_register(request):
                 last_name=last_name,
                 role=role
             )
+
+            # Création des profils selon le rôle
+            if role == 'student':
+                from apps.academic.models import Promotion
+                promo_obj = None
+                if promotion:
+                    promo_obj = Promotion.objects.filter(name=promotion).first()
+                from .models import StudentProfile
+                StudentProfile.objects.create(user=user, student_id=username, promotion=promo_obj, enrollment_year=2026)
+            elif role == 'teacher':
+                from .models import TeacherProfile
+                TeacherProfile.objects.create(
+                    user=user,
+                    teacher_id=username,
+                    grade=grade or '',
+                    specialization=domaine or '',
+                    department=None,
+                )
+            elif role == 'researcher':
+                from .models import ResearcherProfile
+                ResearcherProfile.objects.create(user=user, research_field=domaine_recherche or '')
+
             login(request, user)
             messages.success(request, f"Bienvenue, {first_name} ! Votre compte a été créé.")
             return redirect_role_based(user)
-            
+
     return render(request, 'users/register.html')
 
 def redirect_role_based(user):
@@ -75,9 +101,11 @@ def redirect_role_based(user):
     elif user.role == 'admin':
         return redirect('core_admin:dashboard')
     elif user.role == 'teacher':
-        return redirect('core:teacher_dashboard')
+        return redirect('core:dashboard_teacher')
     elif user.role == 'student':
         return redirect('core:dashboard_student')
+    elif user.role == 'researcher':
+        return redirect('core:dashboard')
     return redirect('core:landing')
 
 @login_required

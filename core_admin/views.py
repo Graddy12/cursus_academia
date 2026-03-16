@@ -251,6 +251,15 @@ def delete_critical_object(request, model_type, object_id):
         obj = get_object_or_404(Exam, pk=object_id)
         action = 'DELETE_EXAM'
         redirect_url = 'core_admin:admin_exams'
+    elif model_type == 'user':
+        from apps.users.models import CustomUser
+        obj = get_object_or_404(CustomUser, pk=object_id)
+        if obj.is_superuser or obj == request.user:
+            from django.contrib import messages
+            messages.error(request, "Attention : Impossible de supprimer un super-administrateur ou vous-même via cette interface.")
+            return redirect('core_admin:admin_users')
+        action = 'DELETE_USER'
+        redirect_url = 'core_admin:admin_users'
     else:
         return redirect('core_admin:dashboard')
 
